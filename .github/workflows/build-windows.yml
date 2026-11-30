@@ -65,5 +65,4 @@ jobs:
         run: cmake --build build --preset conan-release
 
       - name: Clean Conan cache
-        if: always()
         run: conan cache clean "*" --source --build --download

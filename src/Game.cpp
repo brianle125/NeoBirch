@@ -87,14 +87,14 @@ void Game::init(const char *title, int width, int height, bool fullscreen) {
   map = std::make_unique<Map>(TextureId::Terrain, MAP_SCALE, TILE_SIZE);
   map->LoadMap("assets/map.map", 25, 20);
 
-  // Components must be added in ordered sequence.
+  // Components must be loaded in based on dependencies
   player.addComponent<TransformComponent>(PLAYER_START_X, PLAYER_START_Y,
                                           PLAYER_HEIGHT, PLAYER_WIDTH,
                                           PLAYER_SCALE);
   player.addComponent<SpriteComponent>(TextureId::Player, true);
   player.addComponent<ShootingComponent>();
   player.addComponent<ColliderComponent>("player");
-  player.addComponent<HealthComponent>(PLAYER_HEALTH, PLAYER_HEALTH);
+  player.addComponent<HealthComponent>(0, PLAYER_HEALTH);
   player.addComponent<KeyboardController>();
   player.addComponent<GamepadController>();
   player.addGroup(groupPlayers);
@@ -107,13 +107,21 @@ void Game::init(const char *title, int width, int height, bool fullscreen) {
   projectileSystem = std::make_unique<ProjectileSystem>(projectiles);
 
   // These are here to test projectile/player collision
-	// assets->CreateProjectile(Vector2D(600, 600), Vector2D(2,0),200, 2, TextureId::Projectile);
-	// assets->CreateProjectile(Vector2D(600, 620), Vector2D(2, 0), 200, 2, TextureId::Projectile);
+	// assets->CreateProjectile(Vector2D(600, 600), Vector2D(0,0),200, 0, TextureId::Projectile);
+	// assets->CreateProjectile(Vector2D(600, 620), Vector2D(0, 0), 200, 0, TextureId::Projectile);
 }
 
 void Game::handleEvents() {
   while(SDL_PollEvent(&event)) {
     switch (event.type) {
+      case SDL_KEYDOWN:
+        if (event.key.keysym.sym == SDLK_g) {
+          enterGameOver();
+        }
+        else if (event.key.keysym.sym == SDLK_p) {
+          togglePause();
+        }
+        break;
       case SDL_CONTROLLERDEVICEREMOVED:
         player.getComponent<GamepadController>().onControllerDisconnected();
         break;
@@ -126,33 +134,29 @@ void Game::handleEvents() {
   }
 }
 
-void Game::update() {
-  std::stringstream ss;
-  // Check if there are any active players
-  bool anyPlayerActive = false;
-  for (auto &p : players) {
-    if (p->isActive()) {
-      ss << "Health: " << p->getComponent<HealthComponent>().getHealth();
-      label.getComponent<UILabel>().SetLabelText(ss.str(), FontId::Arial);
-      anyPlayerActive = true;
-      break;
+void Game::togglePause() {
+    if (state.current() == GameState::GameOver) {
+      return;
     }
-  }
 
-  if (!anyPlayerActive) {
-    for (auto &p : players) {
-      p->removeComponent<SpriteComponent>();
+    if(state.isPaused()) {
+        Logger::Debug("Resumed game");
+        state.play();
+    } else if (!state.isPaused()) {
+        Logger::Debug("Paused game");
+        state.pause();
     }
-    ss << "Game Over!";
-    mixer.playSound(GAME_OVER);
-    label.getComponent<UILabel>().SetLabelText(ss.str(), FontId::Arial);
+}
+
+void Game::update() {
+
+  if(!state.canUpdate()) {
     return;
   }
 
   manager.refresh();
   manager.update();
 
-  
   physicsSystem->update(players);
   projectileSystem->update(players);
   cameraSystem->update(players);
@@ -178,4 +182,17 @@ void Game::render() {
 
   label.draw();
   SDL_RenderPresent(renderer);
+}
+
+void Game::enterGameOver() {
+  if(!state.end()) {
+    return;
+  }
+
+  for (auto &p : players) {
+    p->removeComponent<SpriteComponent>();
+  }
+
+  label.getComponent<UILabel>().SetLabelText("Game Over!", FontId::Arial);
+  mixer.playSound(GAME_OVER);
 }

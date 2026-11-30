@@ -3,6 +3,8 @@
 #include "SDL.h"
 #include "SDL_image.h"
 #include "SDL_mixer.h"
+#include "GameState.h"
+
 #include <iostream>
 #include <memory>
 #include <vector>
@@ -19,11 +21,14 @@ public:
   ~Game();
 
   void init(const char *title, int width, int height, bool fullscreen);
-
   void handleEvents();
+  void togglePause();
+
   void update();
   bool running();
   void render();
+
+  void enterGameOver(); 
 
   static SDL_Renderer *renderer;
   static SDL_Event event;
@@ -39,6 +44,7 @@ public:
   };
 
 private:
+  GameState state;
   SDL_Window *window;
   std::unique_ptr<CameraSystem> cameraSystem;
   std::unique_ptr<PhysicsSystem> physicsSystem;

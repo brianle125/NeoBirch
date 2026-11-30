@@ -7,6 +7,7 @@ find_package(SDL2_mixer REQUIRED CONFIG)
 set(LIB_SOURCES
     ../src/Vector2D.cpp
     ../src/ECS/ECS.cpp
+    ../src/GameState.cpp
 )
 
 
@@ -14,6 +15,7 @@ set(TEST_SOURCES
     main.cpp
     testComponents.cpp
     testVector2D.cpp
+    testGameState.cpp
 )
 
 add_library(NeoBirchLib STATIC ${LIB_SOURCES})
