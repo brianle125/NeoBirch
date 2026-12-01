@@ -115,11 +115,17 @@ void Game::handleEvents() {
   while(SDL_PollEvent(&event)) {
     switch (event.type) {
       case SDL_KEYDOWN:
+        if (event.key.repeat != 0) {
+          break;
+        }
         if (event.key.keysym.sym == SDLK_g) {
           enterGameOver();
         }
         else if (event.key.keysym.sym == SDLK_p) {
           togglePause();
+        }
+        else if (state.isPaused()) {
+          handlePauseMenuAction(pauseMenu.handleEvent(event));
         }
         break;
       case SDL_CONTROLLERDEVICEREMOVED:
@@ -145,7 +151,21 @@ void Game::togglePause() {
     } else if (!state.isPaused()) {
         Logger::Debug("Paused game");
         state.pause();
+        pauseMenu.reset();
     }
+}
+
+void Game::handlePauseMenuAction(PauseMenuAction action) {
+  switch (action) {
+  case PauseMenuAction::Resume:
+    togglePause();
+    break;
+  case PauseMenuAction::Quit:
+    isRunning = false;
+    break;
+  case PauseMenuAction::None:
+    break;
+  }
 }
 
 void Game::update() {
