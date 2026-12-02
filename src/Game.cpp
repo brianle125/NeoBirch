@@ -184,6 +184,7 @@ void Game::update() {
 
 void Game::render() {
   SDL_RenderClear(renderer);
+  SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
   for (auto &t : tiles) {
     t->draw();
   }
@@ -201,6 +202,9 @@ void Game::render() {
   }
 
   label.draw();
+
+  if(state.isPaused()) pauseMenu.render(renderer);
+
   SDL_RenderPresent(renderer);
 }
 
