@@ -6,10 +6,9 @@
 
 #include "SDL_ttf.h"
 
-
 PauseMenu::PauseMenu() : selectedIndex(0) {
-	widgets.emplace_back(Widget(Config::WINDOW_WIDTH/2-40,300,"resume", "Resume"));
-	widgets.emplace_back(Widget(Config::WINDOW_WIDTH/2-40,350,"quit", "Quit"));
+	widgets.emplace_back(Config::WINDOW_WIDTH/2-40,300,"resume", "Resume");
+	widgets.emplace_back(Config::WINDOW_WIDTH/2-40,350,"quit", "Quit");
 
 	currentWidget = &widgets[0];
 }
@@ -22,10 +21,10 @@ PauseMenuAction PauseMenu::handleEvent(const SDL_Event& event) {
 
 		switch (event.key.keysym.sym) {
 		case SDLK_UP:
-			moveSelection(-1);
+			moveSelection(Select::Up);
 			break;
 		case SDLK_DOWN:
-			moveSelection(1);
+			moveSelection(Select::Down);
 			break;
 		case SDLK_RETURN:
 		case SDLK_KP_ENTER:
@@ -36,10 +35,10 @@ PauseMenuAction PauseMenu::handleEvent(const SDL_Event& event) {
 	} else if (event.type == SDL_CONTROLLERBUTTONDOWN) {
 		switch (event.cbutton.button) {
 		case SDL_CONTROLLER_BUTTON_DPAD_UP:
-			moveSelection(-1);
+			moveSelection(Select::Up);
 			break;
 		case SDL_CONTROLLER_BUTTON_DPAD_DOWN:
-			moveSelection(1);
+			moveSelection(Select::Down);
 			break;
 		case SDL_CONTROLLER_BUTTON_START:
 			return selectedIndex == 0 ? PauseMenuAction::Resume : PauseMenuAction::Quit;
@@ -52,7 +51,7 @@ PauseMenuAction PauseMenu::handleEvent(const SDL_Event& event) {
 }
 
 void PauseMenu::render(SDL_Renderer* renderer) {
-	TTF_Font* menuFont = Game::assets->GetFont(FontId::Arial);
+	TTF_Font* menuFont = Game::assets->GetFont(FontId::m5x7);
 
 	SDL_Rect overlay = { 0, 0, Config::WINDOW_WIDTH, Config::WINDOW_HEIGHT};
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 100);
@@ -86,7 +85,7 @@ void PauseMenu::render(SDL_Renderer* renderer) {
 
 void PauseMenu::reset() { selectedIndex = 0; }
 
-void PauseMenu::moveSelection(int direction) {
+void PauseMenu::moveSelection(Select direction) {
 	selectedIndex = (selectedIndex + direction + MenuOptions) % MenuOptions;
 
 	currentWidget = &widgets[selectedIndex];

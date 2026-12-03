@@ -16,7 +16,8 @@ enum class TextureId {
 };
 
 enum class FontId {
-  Arial
+  Arial,
+  m5x7,
 };
 
 enum class FontSize : int {

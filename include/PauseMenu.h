@@ -10,6 +10,11 @@ enum class PauseMenuAction {
   Quit
 };
 
+enum Select {
+	Up = -1,
+	Down = 1
+};
+
 constexpr size_t MenuOptions = 2;
 
 class PauseMenu {
@@ -22,7 +27,7 @@ public:
   
 
 private:
-  void moveSelection(int direction);
+  void moveSelection(Select direction);
   int selectedIndex;
   std::vector<Widget> widgets;
   std::vector<SDL_Texture*> widgetTextures;
