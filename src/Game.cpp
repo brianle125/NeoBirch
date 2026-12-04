@@ -83,7 +83,7 @@ void Game::init(const char *title, int width, int height, bool fullscreen) {
   assets->AddTexture(TextureId::Player);
   assets->AddTexture(TextureId::Projectile);
   assets->AddFont(FontId::Arial);
-  assets->AddFont(FontId::m5x7, FontSize::Large);
+  assets->AddFont(FontId::m5x7, FontSize::Title);
 
   map = std::make_unique<Map>(TextureId::Terrain, MAP_SCALE, TILE_SIZE);
   map->LoadMap("assets/map.map", 25, 20);
