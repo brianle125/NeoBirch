@@ -16,18 +16,18 @@ enum Select {
 	Down = 1
 };
 
+
 constexpr size_t MenuOptions = 2;
 
 class PauseMenu {
 public:
-  PauseMenu(SDL_Renderer* renderer, TTF_Font* font);
   PauseMenu();
 
   
   PauseMenuAction handleEvent(const SDL_Event& event);
 
   void init();
-  void render(SDL_Renderer* renderer);
+  void render(SDL_Renderer* renderer, TTF_Font* menuFont);
   void reset();
   
 

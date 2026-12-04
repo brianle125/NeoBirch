@@ -126,6 +126,15 @@ void Game::handleEvents() {
           handlePauseMenuAction(pauseMenu.handleEvent(event));
         }
         break;
+      case SDL_CONTROLLERBUTTONDOWN:
+        if (event.cbutton.button == SDL_CONTROLLER_BUTTON_START &&
+            !state.isPaused()) {
+          togglePause();
+          mixer.playSound(MENU_SELECT);
+        } else if (state.isPaused()) {
+          handlePauseMenuAction(pauseMenu.handleEvent(event));
+        }
+        break;
       case SDL_CONTROLLERDEVICEREMOVED:
         player.getComponent<GamepadController>().onControllerDisconnected();
         break;
@@ -202,7 +211,7 @@ void Game::render() {
 
   label.draw();
 
-  if(state.isPaused()) pauseMenu.render(renderer);
+  if(state.isPaused()) pauseMenu.render(renderer, assets->GetFont(FontId::m5x7));
 
   SDL_RenderPresent(renderer);
 }

@@ -1,11 +1,7 @@
 #include "PauseMenu.h"
 #include "Logger.h"
-#include "AssetManager.h"
-#include "Game.h"
 #include "Config.h"
 #include "AudioMixer.h"
-
-#include "SDL_ttf.h"
 
 PauseMenu::PauseMenu() : selectedIndex(0) {
 	widgets.emplace_back(Config::WINDOW_WIDTH/2-40,300,"resume", "Resume");
@@ -51,9 +47,7 @@ PauseMenuAction PauseMenu::handleEvent(const SDL_Event& event) {
 	return PauseMenuAction::None;
 }
 
-void PauseMenu::render(SDL_Renderer* renderer) {
-	TTF_Font* menuFont = Game::assets->GetFont(FontId::m5x7);
-
+void PauseMenu::render(SDL_Renderer* renderer, TTF_Font* menuFont) {
 	SDL_Rect overlay = { 0, 0, Config::WINDOW_WIDTH, Config::WINDOW_HEIGHT};
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 100);
 	SDL_RenderFillRect(renderer, &overlay);
