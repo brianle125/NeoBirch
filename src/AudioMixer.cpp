@@ -21,6 +21,7 @@ AudioMixer::AudioMixer() : musicVolume(DEFAULT_VOLUME), gMusic(nullptr) {
 
   // Load sound effects into map
   soundEffects[GAME_OVER] = Mix_LoadWAV("assets/audio/snoring_sfx.mp3");
+  soundEffects[MENU_SELECT] = Mix_LoadWAV("assets/audio/menu_select.mp3");
 
   if (Mix_PlayingMusic() == 0) {
     // Play the music; commenting this out until I get a better track on loop

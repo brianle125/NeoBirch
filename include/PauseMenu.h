@@ -1,5 +1,6 @@
 #pragma once
 #include "SDL.h"
+#include "SDL_ttf.h"
 #include "Widget.h"
 
 #include <vector>
@@ -19,9 +20,13 @@ constexpr size_t MenuOptions = 2;
 
 class PauseMenu {
 public:
+  PauseMenu(SDL_Renderer* renderer, TTF_Font* font);
   PauseMenu();
 
+  
   PauseMenuAction handleEvent(const SDL_Event& event);
+
+  void init();
   void render(SDL_Renderer* renderer);
   void reset();
   

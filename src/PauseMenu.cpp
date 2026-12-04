@@ -3,6 +3,7 @@
 #include "AssetManager.h"
 #include "Game.h"
 #include "Config.h"
+#include "AudioMixer.h"
 
 #include "SDL_ttf.h"
 
@@ -84,6 +85,7 @@ void PauseMenu::render(SDL_Renderer* renderer) {
 }
 
 void PauseMenu::reset() { selectedIndex = 0; }
+
 
 void PauseMenu::moveSelection(Select direction) {
 	selectedIndex = (selectedIndex + direction + MenuOptions) % MenuOptions;
