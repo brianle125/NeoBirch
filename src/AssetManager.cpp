@@ -5,7 +5,7 @@
 namespace {
   constexpr std::string_view kTexturePaths[] = {
     "assets/terrain_ss.png",
-    "assets/wizard_anims.png",
+    "assets/enemy.png",
     "assets/proj.png",
     "assets/window.png"
   };

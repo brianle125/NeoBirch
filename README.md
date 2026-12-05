@@ -39,7 +39,7 @@ $ mkdir build
     ```
     2. Configure cmake and run the build.
     ```bash
-    $ cmake -G "Visual Studio 16 2019" -A x64 -B build
+    $ cmake --preset conan-default
     ```
     3. Open the generated .sln file or run build with
     ```bash

@@ -7,8 +7,8 @@ SpriteComponent::SpriteComponent(TextureId id) { setTex(id); }
 SpriteComponent::SpriteComponent(TextureId id, bool isAnimated) {
   animated = isAnimated;
 
-  Animation idle = Animation(0, 3, 100);
-  Animation walk = Animation(1, 8, 100);
+  Animation idle = Animation(0, 1, 100);
+  Animation walk = Animation(1, 3, 100);
 
   animations.emplace("Idle", idle);
   animations.emplace("Walk", walk);
