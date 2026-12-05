@@ -15,27 +15,32 @@ constexpr int BAR_WIDTH = 160;
 }
 
 PauseMenu::PauseMenu(std::function<void(int)> onVolumeChanged) {
-  rootMenu.name = "root";
-  rootMenu.children.emplace_back(
-	  ButtonWidget{MENU_X, MENU_Y, "resume", "Resume"});
+	rootMenu.name = "root";
+	rootMenu.children.emplace_back(
+		ButtonWidget{MENU_X, MENU_Y, "resume", "Resume"});
 
-  auto optionsMenu = std::make_unique<MenuWidget>();
-	optionsMenu->x = MENU_X;
-	optionsMenu->y = MENU_Y + MENU_ROW_HEIGHT;
-  optionsMenu->name = "options";
-  optionsMenu->label = "Options";
-  optionsMenu->children.emplace_back(SliderWidget{
-	  MENU_X, MENU_Y, BAR_WIDTH, 16,
-	  DEFAULT_VOLUME * 100 / MIX_MAX_VOLUME, 5, 0, 100, "Volume",
-	  std::move(onVolumeChanged)});
-  optionsMenu->children.emplace_back(ButtonWidget{
-	  MENU_X, MENU_Y + MENU_ROW_HEIGHT, "back", "Back"});
+	auto optionsMenu = std::make_unique<MenuWidget>();
+		optionsMenu->x = MENU_X;
+		optionsMenu->y = MENU_Y + MENU_ROW_HEIGHT;
+	optionsMenu->name = "options";
+	optionsMenu->label = "Options";
+	
+	// Nested menu widgets for "Options"
+	optionsMenu->children.emplace_back(SelectWidget{
+		MENU_X, MENU_Y, 0, {"Normal", "Hard"}, "Difficulty"
+	});
+	optionsMenu->children.emplace_back(SliderWidget{
+		MENU_X, MENU_Y + MENU_ROW_HEIGHT, BAR_WIDTH, 16,
+		DEFAULT_VOLUME * 100 / MIX_MAX_VOLUME, 5, 0, 100, "Volume",
+		std::move(onVolumeChanged)});
+	optionsMenu->children.emplace_back(ButtonWidget{
+	MENU_X, MENU_Y + MENU_ROW_HEIGHT * 2, "back", "Back"});
 
-	  
-  rootMenu.children.emplace_back(std::move(optionsMenu));
-  rootMenu.children.emplace_back(ButtonWidget{
-	  MENU_X, MENU_Y + MENU_ROW_HEIGHT * 2, "quit", "Quit"});
-  reset();
+		
+	rootMenu.children.emplace_back(std::move(optionsMenu));
+	rootMenu.children.emplace_back(ButtonWidget{
+		MENU_X, MENU_Y + MENU_ROW_HEIGHT * 2, "quit", "Quit"});
+	reset();
 }
 
 PauseMenuAction PauseMenu::handleEvent(const SDL_Event& event) {
@@ -230,7 +235,7 @@ void PauseMenu::adjustSelection(int direction) {
 
 PauseMenuAction PauseMenu::chooseSelection() {
 	if (menuStack.back()->children.empty()) return PauseMenuAction::None;
-	
+
 	Widget& widget = menuStack.back()->children[selectionIndices.back()];
 
 	if (auto* submenu = std::get_if<std::unique_ptr<MenuWidget>>(&widget)) {
