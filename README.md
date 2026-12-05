@@ -8,6 +8,7 @@ A 2D ECS-based game engine constructed with C++ and SDL2.
 ### Extended features
 - Controller support
 - In-game audio
+- Pause menu
 - Entity health
 
 And other improvements like:

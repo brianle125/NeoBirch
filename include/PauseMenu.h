@@ -3,6 +3,8 @@
 #include "SDL_ttf.h"
 #include "Widget.h"
 
+#include <functional>
+#include <memory>
 #include <vector>
 
 enum class PauseMenuAction {
@@ -17,24 +19,35 @@ enum Select {
 };
 
 
-constexpr size_t MenuOptions = 2;
-
 class PauseMenu {
 public:
-  PauseMenu();
+  explicit PauseMenu(std::function<void(int)> onVolumeChanged = {});
 
-  
   PauseMenuAction handleEvent(const SDL_Event& event);
-
-  void init();
   void render(SDL_Renderer* renderer, TTF_Font* menuFont);
   void reset();
   
 
 private:
-  void moveSelection(Select direction);
-  int selectedIndex;
-  std::vector<Widget> widgets;
-  std::vector<SDL_Texture*> widgetTextures;
-  Widget* currentWidget;
+  void navigateSelection(Select direction);
+  void adjustSelection(int direction); 
+  PauseMenuAction chooseSelection();
+
+  void goBack();
+  void renderWidget(const Widget& widget, bool selected, SDL_Renderer* renderer,
+                    TTF_Font* menuFont);
+  void renderText(const std::string& text, int x, int y, SDL_Color color,
+                  SDL_Renderer* renderer, TTF_Font* menuFont);
+  void renderButton(const ButtonWidget& button, SDL_Color color,
+                    SDL_Renderer* renderer, TTF_Font* menuFont);
+  void renderSelect(const SelectWidget& select, SDL_Color color,
+                    SDL_Renderer* renderer, TTF_Font* menuFont);
+  void renderSlider(const SliderWidget& slider, SDL_Color color,
+                    SDL_Renderer* renderer, TTF_Font* menuFont);
+  void renderSubmenu(const MenuWidget& submenu, SDL_Color color,
+                     SDL_Renderer* renderer, TTF_Font* menuFont);
+
+  MenuWidget rootMenu{};
+  std::vector<MenuWidget*> menuStack;
+  std::vector<size_t> selectionIndices;
 };

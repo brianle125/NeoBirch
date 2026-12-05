@@ -3,11 +3,39 @@
 #include "Config.h"
 #include "AudioMixer.h"
 
-PauseMenu::PauseMenu() : selectedIndex(0) {
-	widgets.emplace_back(Config::WINDOW_WIDTH/2-40,300,"resume", "Resume");
-	widgets.emplace_back(Config::WINDOW_WIDTH/2-40,350,"quit", "Quit");
+#include <algorithm>
+#include <utility>
 
-	currentWidget = &widgets[0];
+namespace {
+constexpr int MENU_X = Config::WINDOW_WIDTH / 2 - 100;
+constexpr int MENU_Y = 270;
+constexpr int MENU_ROW_HEIGHT = 50;
+constexpr int BAR_LABEL_GAP = 100;
+constexpr int BAR_WIDTH = 160;
+}
+
+PauseMenu::PauseMenu(std::function<void(int)> onVolumeChanged) {
+  rootMenu.name = "root";
+  rootMenu.children.emplace_back(
+	  ButtonWidget{MENU_X, MENU_Y, "resume", "Resume"});
+
+  auto optionsMenu = std::make_unique<MenuWidget>();
+	optionsMenu->x = MENU_X;
+	optionsMenu->y = MENU_Y + MENU_ROW_HEIGHT;
+  optionsMenu->name = "options";
+  optionsMenu->label = "Options";
+  optionsMenu->children.emplace_back(SliderWidget{
+	  MENU_X, MENU_Y, BAR_WIDTH, 16,
+	  DEFAULT_VOLUME * 100 / MIX_MAX_VOLUME, 5, 0, 100, "Volume",
+	  std::move(onVolumeChanged)});
+  optionsMenu->children.emplace_back(ButtonWidget{
+	  MENU_X, MENU_Y + MENU_ROW_HEIGHT, "back", "Back"});
+
+	  
+  rootMenu.children.emplace_back(std::move(optionsMenu));
+  rootMenu.children.emplace_back(ButtonWidget{
+	  MENU_X, MENU_Y + MENU_ROW_HEIGHT * 2, "quit", "Quit"});
+  reset();
 }
 
 PauseMenuAction PauseMenu::handleEvent(const SDL_Event& event) {
@@ -18,27 +46,54 @@ PauseMenuAction PauseMenu::handleEvent(const SDL_Event& event) {
 
 		switch (event.key.keysym.sym) {
 		case SDLK_UP:
-			moveSelection(Select::Up);
+			navigateSelection(Select::Up);
 			break;
 		case SDLK_DOWN:
-			moveSelection(Select::Down);
+			navigateSelection(Select::Down);
+			break;
+		case SDLK_LEFT:
+			adjustSelection(-1);
+			break;
+		case SDLK_RIGHT:
+			adjustSelection(1);
 			break;
 		case SDLK_RETURN:
 		case SDLK_KP_ENTER:
-			return selectedIndex == 0 ? PauseMenuAction::Resume : PauseMenuAction::Quit;
+			return chooseSelection();
+		case SDLK_ESCAPE:
+			if (menuStack.size() > 1) {
+				goBack();
+			} else {
+				return PauseMenuAction::Resume;
+			}
+			break;
 		default:
 			break;
 		}
 	} else if (event.type == SDL_CONTROLLERBUTTONDOWN) {
 		switch (event.cbutton.button) {
 		case SDL_CONTROLLER_BUTTON_DPAD_UP:
-			moveSelection(Select::Up);
+			navigateSelection(Select::Up);
 			break;
 		case SDL_CONTROLLER_BUTTON_DPAD_DOWN:
-			moveSelection(Select::Down);
+			navigateSelection(Select::Down);
 			break;
+		case SDL_CONTROLLER_BUTTON_DPAD_LEFT:
+			adjustSelection(-1);
+			break;
+		case SDL_CONTROLLER_BUTTON_DPAD_RIGHT:
+			adjustSelection(1);
+			break;
+		case SDL_CONTROLLER_BUTTON_A:
 		case SDL_CONTROLLER_BUTTON_START:
-			return selectedIndex == 0 ? PauseMenuAction::Resume : PauseMenuAction::Quit;
+			return chooseSelection();
+		case SDL_CONTROLLER_BUTTON_B:
+			if (menuStack.size() > 1) {
+				goBack();
+			} else {
+				return PauseMenuAction::Resume;
+			}
+			break;
 		default:
 			break;
 		}
@@ -48,41 +103,150 @@ PauseMenuAction PauseMenu::handleEvent(const SDL_Event& event) {
 }
 
 void PauseMenu::render(SDL_Renderer* renderer, TTF_Font* menuFont) {
-	SDL_Rect overlay = { 0, 0, Config::WINDOW_WIDTH, Config::WINDOW_HEIGHT};
+	SDL_Rect overlay = { 0, 0, Config::WINDOW_WIDTH, Config::WINDOW_HEIGHT };
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 100);
 	SDL_RenderFillRect(renderer, &overlay);
 
-	for (size_t i = 0; i < widgets.size(); i++) {
-		const Widget& widget = widgets[i];
-
-		SDL_Color c = i == selectedIndex 
-			? SDL_Color(255,255,255,255)
-			: SDL_Color(211,211,211,211);
-
-		SDL_Surface* surf = TTF_RenderText_Blended(menuFont, widget.label.c_str(), c);
-		if(!surf) continue;
-
-		SDL_Texture* texture =
-            SDL_CreateTextureFromSurface(renderer, surf);
-
-        SDL_Rect destination = {widget.x, widget.y, 0, 0};
-        if (texture) {
-            SDL_QueryTexture(texture, nullptr, nullptr,
-                             &destination.w, &destination.h);
-            SDL_RenderCopy(renderer, texture, nullptr, &destination);
-            SDL_DestroyTexture(texture);
-        }
-
-        SDL_FreeSurface(surf);
-
+	const MenuWidget& menu = *menuStack.back();
+	const size_t selectedIndex = selectionIndices.back();
+	for (size_t i = 0; i < menu.children.size(); ++i) {
+		renderWidget(menu.children[i], i == selectedIndex, renderer, menuFont);
 	}
 }
 
-void PauseMenu::reset() { selectedIndex = 0; }
+void PauseMenu::renderWidget(const Widget& widget, bool selected,
+                             SDL_Renderer* renderer, TTF_Font* menuFont) {
+	const SDL_Color color = selected
+		? SDL_Color{ 255, 255, 255, 255 }
+		: SDL_Color{ 211, 211, 211, 255 };
+
+	if (const auto* button = std::get_if<ButtonWidget>(&widget)) {
+		renderButton(*button, color, renderer, menuFont);
+	} else if (const auto* select = std::get_if<SelectWidget>(&widget)) {
+		renderSelect(*select, color, renderer, menuFont);
+	} else if (const auto* slider = std::get_if<SliderWidget>(&widget)) {
+		renderSlider(*slider, color, renderer, menuFont);
+	} else if (const auto* submenu =
+	               std::get_if<std::unique_ptr<MenuWidget>>(&widget)) {
+		renderSubmenu(**submenu, color, renderer, menuFont);
+	}
+}
+
+void PauseMenu::renderText(const std::string& text, int x, int y,
+                           SDL_Color color, SDL_Renderer* renderer,
+                           TTF_Font* menuFont) {
+	SDL_Surface* surface = TTF_RenderText_Blended(menuFont, text.c_str(), color);
+	if (!surface) return;
+
+	SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+	if (texture) {
+		SDL_Rect destination{ x, y, surface->w, surface->h };
+		SDL_RenderCopy(renderer, texture, nullptr, &destination);
+		SDL_DestroyTexture(texture);
+	}
+	SDL_FreeSurface(surface);
+}
+
+void PauseMenu::renderButton(const ButtonWidget& button, SDL_Color color,
+                             SDL_Renderer* renderer, TTF_Font* menuFont) {
+	renderText(button.label, button.x, button.y, color, renderer, menuFont);
+}
+
+void PauseMenu::renderSelect(const SelectWidget& select, SDL_Color color,
+                             SDL_Renderer* renderer, TTF_Font* menuFont) {
+	std::string text = select.label;
+	if (!select.options.empty()) {
+		const size_t option = static_cast<size_t>(std::clamp(
+			select.selectedValue, 0,
+			static_cast<int>(select.options.size() - 1)));
+		text += ": " + select.options[option];
+	}
+	renderText(text, select.x, select.y, color, renderer, menuFont);
+}
+
+void PauseMenu::renderSlider(const SliderWidget& slider, SDL_Color color,
+                             SDL_Renderer* renderer, TTF_Font* menuFont) {
+	renderText(slider.label, slider.x, slider.y, color, renderer, menuFont);
+	SDL_Rect bar{ slider.x + BAR_LABEL_GAP, slider.y + 5,
+	              slider.w, slider.h };
+	SDL_SetRenderDrawColor(renderer, 90, 90, 90, 255);
+	SDL_RenderFillRect(renderer, &bar);
+
+	const int range = slider.maxValue - slider.minValue;
+	if (range > 0) {
+		SDL_Rect fill = bar;
+		fill.w = bar.w * (slider.value - slider.minValue) / range;
+		SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+		SDL_RenderFillRect(renderer, &fill);
+	}
+
+	SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+	SDL_RenderDrawRect(renderer, &bar);
+}
+
+void PauseMenu::renderSubmenu(const MenuWidget& submenu, SDL_Color color,
+                              SDL_Renderer* renderer, TTF_Font* menuFont) {
+	renderText(submenu.label, submenu.x, submenu.y, color, renderer, menuFont);
+}
+
+void PauseMenu::reset() {
+  menuStack.assign(1, &rootMenu);
+  selectionIndices.assign(1, 0);
+}
 
 
-void PauseMenu::moveSelection(Select direction) {
-	selectedIndex = (selectedIndex + direction + MenuOptions) % MenuOptions;
+void PauseMenu::navigateSelection(Select direction) {
+	const size_t count = menuStack.back()->children.size();
+	if (count == 0) return;
+	const int selected = static_cast<int>(selectionIndices.back());
+	selectionIndices.back() = static_cast<size_t>(
+		(selected + direction + static_cast<int>(count)) % static_cast<int>(count));
+}
 
-	currentWidget = &widgets[selectedIndex];
+void PauseMenu::adjustSelection(int direction) {
+	if (menuStack.back()->children.empty()) return;
+
+	Widget& widget = menuStack.back()->children[selectionIndices.back()];
+
+	if (auto* slider = std::get_if<SliderWidget>(&widget)) {
+		const int newValue = std::clamp(
+			slider->value + direction * slider->step,
+			slider->minValue, slider->maxValue);
+
+		if (newValue == slider->value) return;
+
+		slider->value = newValue;
+		if (slider->onValueChanged) {
+			slider->onValueChanged(slider->value);
+		}
+	} else if (auto* select = std::get_if<SelectWidget>(&widget)) {
+		if (!select->options.empty()) {
+			const int count = static_cast<int>(select->options.size());
+			select->selectedValue =
+				(select->selectedValue + direction + count) % count;
+		}
+	}
+}
+
+PauseMenuAction PauseMenu::chooseSelection() {
+	if (menuStack.back()->children.empty()) return PauseMenuAction::None;
+	
+	Widget& widget = menuStack.back()->children[selectionIndices.back()];
+
+	if (auto* submenu = std::get_if<std::unique_ptr<MenuWidget>>(&widget)) {
+		menuStack.emplace_back(submenu->get());
+		selectionIndices.emplace_back(0);
+	} else if (const auto* button = std::get_if<ButtonWidget>(&widget)) {
+		if (button->name == "resume") return PauseMenuAction::Resume;
+		if (button->name == "quit") return PauseMenuAction::Quit;
+		if (button->name == "back") goBack();
+	}
+	return PauseMenuAction::None;
+}
+
+void PauseMenu::goBack() {
+	if (menuStack.size() > 1) {
+		menuStack.pop_back();
+		selectionIndices.pop_back();
+	}
 }

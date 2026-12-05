@@ -27,8 +27,6 @@ SDL_Rect Game::camera = CAMERA_CONFIG;
 std::unique_ptr<AssetManager> Game::assets = std::make_unique<AssetManager>(&manager);
 bool Game::isRunning = false;
 
-HealthComponent *testPtr = nullptr;
-
 auto &player(manager.addEntity());
 auto &label(manager.addEntity());
 
@@ -37,7 +35,9 @@ auto &players(manager.getGroup(Game::groupPlayers));
 auto &colliders(manager.getGroup(Game::groupColliders));
 auto &projectiles(manager.getGroup(Game::groupProjectiles));
 
-Game::Game() {}
+Game::Game() : pauseMenu([](int volumePercent) {
+  mixer.setMusicVolume(volumePercent);
+}) {}
 
 Game::~Game() {
   SDL_DestroyRenderer(renderer);

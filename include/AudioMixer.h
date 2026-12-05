@@ -11,6 +11,7 @@ public:
   AudioMixer();
   ~AudioMixer();
   void playSound(SoundEffect sound);
+  void setMusicVolume(int val);
 
 private:
   int musicVolume;
