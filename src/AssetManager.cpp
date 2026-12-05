@@ -11,7 +11,8 @@ namespace {
   };
 
   constexpr std::string_view kFontFamilies[] = {
-    "assets/arial.ttf"
+    "assets/arial.ttf",
+    "assets/m5x7.ttf"
   };
 
   const std::string_view GetTexturePath(TextureId id) {

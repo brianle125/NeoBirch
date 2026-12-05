@@ -8,6 +8,7 @@ set(LIB_SOURCES
     ../src/Vector2D.cpp
     ../src/ECS/ECS.cpp
     ../src/GameState.cpp
+    ../src/PauseMenu.cpp
 )
 
 
@@ -16,6 +17,7 @@ set(TEST_SOURCES
     testComponents.cpp
     testVector2D.cpp
     testGameState.cpp
+    testPauseMenu.cpp
 )
 
 add_library(NeoBirchLib STATIC ${LIB_SOURCES})

@@ -4,6 +4,7 @@
 #include "SDL_image.h"
 #include "SDL_mixer.h"
 #include "GameState.h"
+#include "PauseMenu.h"
 
 #include <iostream>
 #include <memory>
@@ -44,7 +45,10 @@ public:
   };
 
 private:
+  void handlePauseMenuAction(PauseMenuAction action);
+
   GameState state;
+  PauseMenu pauseMenu;
   SDL_Window *window;
   std::unique_ptr<CameraSystem> cameraSystem;
   std::unique_ptr<PhysicsSystem> physicsSystem;

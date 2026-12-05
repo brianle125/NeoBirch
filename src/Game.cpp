@@ -27,8 +27,6 @@ SDL_Rect Game::camera = CAMERA_CONFIG;
 std::unique_ptr<AssetManager> Game::assets = std::make_unique<AssetManager>(&manager);
 bool Game::isRunning = false;
 
-HealthComponent *testPtr = nullptr;
-
 auto &player(manager.addEntity());
 auto &label(manager.addEntity());
 
@@ -37,7 +35,9 @@ auto &players(manager.getGroup(Game::groupPlayers));
 auto &colliders(manager.getGroup(Game::groupColliders));
 auto &projectiles(manager.getGroup(Game::groupProjectiles));
 
-Game::Game() {}
+Game::Game() : pauseMenu([](int volumePercent) {
+  mixer.setMusicVolume(volumePercent);
+}) {}
 
 Game::~Game() {
   SDL_DestroyRenderer(renderer);
@@ -83,6 +83,7 @@ void Game::init(const char *title, int width, int height, bool fullscreen) {
   assets->AddTexture(TextureId::Player);
   assets->AddTexture(TextureId::Projectile);
   assets->AddFont(FontId::Arial);
+  assets->AddFont(FontId::m5x7, FontSize::Large);
 
   map = std::make_unique<Map>(TextureId::Terrain, MAP_SCALE, TILE_SIZE);
   map->LoadMap("assets/map.map", 25, 20);
@@ -99,27 +100,39 @@ void Game::init(const char *title, int width, int height, bool fullscreen) {
   player.addComponent<GamepadController>();
   player.addGroup(groupPlayers);
 
-  SDL_Color white = {255, 255, 255, 255};
-  label.addComponent<UILabel>(10, 10, "Loading...", FontId::Arial, white);
+  // SDL_Color white = {255, 255, 255, 255};
+  // label.addComponent<UILabel>(10, 10, "Loading...", FontId::Arial, white);
 
   cameraSystem = std::make_unique<CameraSystem>(camera);
   physicsSystem = std::make_unique<PhysicsSystem>(manager, colliders);
   projectileSystem = std::make_unique<ProjectileSystem>(projectiles);
-
-  // These are here to test projectile/player collision
-	// assets->CreateProjectile(Vector2D(600, 600), Vector2D(0,0),200, 0, TextureId::Projectile);
-	// assets->CreateProjectile(Vector2D(600, 620), Vector2D(0, 0), 200, 0, TextureId::Projectile);
 }
 
 void Game::handleEvents() {
   while(SDL_PollEvent(&event)) {
     switch (event.type) {
       case SDL_KEYDOWN:
+        if (event.key.repeat != 0) {
+          break;
+        }
         if (event.key.keysym.sym == SDLK_g) {
           enterGameOver();
         }
         else if (event.key.keysym.sym == SDLK_p) {
           togglePause();
+          mixer.playSound(MENU_SELECT);
+        }
+        else if (state.isPaused()) {
+          handlePauseMenuAction(pauseMenu.handleEvent(event));
+        }
+        break;
+      case SDL_CONTROLLERBUTTONDOWN:
+        if (event.cbutton.button == SDL_CONTROLLER_BUTTON_START &&
+            !state.isPaused()) {
+          togglePause();
+          mixer.playSound(MENU_SELECT);
+        } else if (state.isPaused()) {
+          handlePauseMenuAction(pauseMenu.handleEvent(event));
         }
         break;
       case SDL_CONTROLLERDEVICEREMOVED:
@@ -145,7 +158,22 @@ void Game::togglePause() {
     } else if (!state.isPaused()) {
         Logger::Debug("Paused game");
         state.pause();
+        pauseMenu.reset();
     }
+}
+
+void Game::handlePauseMenuAction(PauseMenuAction action) {
+  switch (action) {
+  case PauseMenuAction::Resume:
+    togglePause();
+    break;
+  case PauseMenuAction::Quit:
+    isRunning = false;
+    break;
+  case PauseMenuAction::None:
+    break;
+  }
+  mixer.playSound(MENU_SELECT);
 }
 
 void Game::update() {
@@ -164,6 +192,7 @@ void Game::update() {
 
 void Game::render() {
   SDL_RenderClear(renderer);
+  SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
   for (auto &t : tiles) {
     t->draw();
   }
@@ -181,6 +210,9 @@ void Game::render() {
   }
 
   label.draw();
+
+  if(state.isPaused()) pauseMenu.render(renderer, assets->GetFont(FontId::m5x7));
+
   SDL_RenderPresent(renderer);
 }
 
