@@ -1,13 +1,13 @@
 #pragma once
 
-#include "../AssetManager.h"
-#include "../TextureManager.h"
-#include "../Game.h"
 #include "Animation.h"
 #include "ECS.h"
-#include "TransformComponent.h"
 #include "SDL.h"
 #include <map>
+#include <string>
+
+class TransformComponent;
+enum class TextureId;
 
 class SpriteComponent : public Component {
 private:

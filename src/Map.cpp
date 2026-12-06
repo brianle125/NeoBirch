@@ -1,6 +1,8 @@
 #include "Map.h"
-#include "ECS/Components.h"
+
 #include "ECS/ECS.h"
+#include "ECS/ColliderComponent.h"
+#include "ECS/TileComponent.h"
 #include "Game.h"
 #include <fstream>
 

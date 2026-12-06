@@ -1,12 +1,12 @@
 #pragma once
 
-#include "../TextureManager.h"
-#include "../Game.h"
 #include "ECS.h"
-#include "TransformComponent.h"
 #include "Config.h"
 
 #include <SDL.h>
+#include <string>
+
+class TransformComponent;
 
 struct ColliderDefinition {
   int offsetX;

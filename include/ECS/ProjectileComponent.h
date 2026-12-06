@@ -1,10 +1,9 @@
 #pragma once
 
 #include "../Vector2D.h"
-#include "../Game.h"
 #include "ECS.h"
-#include "TransformComponent.h"
-#include <iostream>
+
+class TransformComponent;
 
 static constexpr const char* PROJECTILE = "projectile";
 

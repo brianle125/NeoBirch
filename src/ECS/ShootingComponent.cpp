@@ -1,6 +1,10 @@
 #include "ECS/ShootingComponent.h"
 
 #include "AssetManager.h"
+#include "ECS/TransformComponent.h"
+#include "Game.h"
+
+#include <cmath>
 
 void ShootingComponent::init() {
   transform = &entity->getComponent<TransformComponent>();

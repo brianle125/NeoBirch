@@ -1,5 +1,8 @@
 #include "ECS/UILabel.h"
 
+#include "AssetManager.h"
+#include "Game.h"
+
 UILabel::UILabel(int xpos, int ypos, const std::string &text, FontId font,
                  SDL_Color &colour)
     : labelText(text), labelFont(font), textColour(colour), labelTexture(nullptr) {

@@ -1,13 +1,12 @@
 #pragma once
 
-#include "../Game.h"
-#include "../Vector2D.h"
 #include "ECS.h"
-#include "TransformComponent.h"
-#include "SpriteComponent.h"
-#include "ShootingComponent.h"
 
 #include <SDL_gamecontroller.h>
+
+class TransformComponent;
+class SpriteComponent;
+class ShootingComponent;
 
 static constexpr int JOYSTICK_DEAD_ZONE = 4000;
 

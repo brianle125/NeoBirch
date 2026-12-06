@@ -1,6 +1,7 @@
 #include "ECS/Cursor.h"
 
 #include "Game.h"
+#include "TextureManager.h"
 
 #include <cmath>
 

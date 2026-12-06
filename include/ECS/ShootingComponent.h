@@ -1,9 +1,8 @@
 #pragma once
-#include "../Game.h"
 #include "../Vector2D.h"
 #include "ECS.h"
-#include "TransformComponent.h"
-#include <cmath>
+
+class TransformComponent;
 
 class ShootingComponent : public Component {
 public:

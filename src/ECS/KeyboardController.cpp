@@ -1,5 +1,11 @@
 #include "ECS/KeyboardController.h"
 
+#include "ECS/ShootingComponent.h"
+#include "ECS/SpriteComponent.h"
+#include "ECS/TransformComponent.h"
+#include "Game.h"
+#include <SDL.h>
+
 void KeyboardController::init() {
   transform = &entity->getComponent<TransformComponent>();
   sprite = &entity->getComponent<SpriteComponent>();

@@ -1,6 +1,15 @@
 #include "AssetManager.h"
-#include "ECS/Components.h"
+#include "ECS/ECS.h"
+#include "ECS/ColliderComponent.h"
+#include "ECS/ProjectileComponent.h"
+#include "ECS/SpriteComponent.h"
+#include "ECS/TransformComponent.h"
+#include "Game.h"
 #include "Logger.h"
+#include "TextureManager.h"
+
+#include <cstddef>
+#include <string_view>
 
 namespace {
   constexpr std::string_view kTexturePaths[] = {

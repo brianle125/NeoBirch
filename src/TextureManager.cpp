@@ -1,4 +1,7 @@
 #include "TextureManager.h"
+
+#include "Game.h"
+#include "SDL_image.h"
 #include "Logger.h"
 
 SDL_Texture *TextureManager::LoadTexture(const char *texture) {

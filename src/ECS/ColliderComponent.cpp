@@ -1,5 +1,9 @@
 #include "ECS/ColliderComponent.h"
 
+#include "ECS/TransformComponent.h"
+#include "Game.h"
+#include "TextureManager.h"
+
 ColliderComponent::ColliderComponent(std::string t) { tag = t; }
 
 ColliderComponent::ColliderComponent(std::string t, int xpos, int ypos,
@@ -44,5 +48,5 @@ void ColliderComponent::update() {
 }
 
 void ColliderComponent::draw() {
-  TextureManager::Draw(tex, srcR, destR, SDL_FLIP_NONE);
+  // TextureManager::Draw(tex, srcR, destR, SDL_FLIP_NONE);
 }

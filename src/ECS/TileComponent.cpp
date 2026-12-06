@@ -1,5 +1,9 @@
 #include "ECS/TileComponent.h"
 
+#include "AssetManager.h"
+#include "Game.h"
+#include "TextureManager.h"
+
 TileComponent::TileComponent() = default;
 
 TileComponent::~TileComponent() = default;

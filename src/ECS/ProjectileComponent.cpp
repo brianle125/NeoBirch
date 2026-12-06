@@ -1,4 +1,7 @@
 #include "ECS/ProjectileComponent.h"
+
+#include "ECS/TransformComponent.h"
+#include "Game.h"
 #include "Logger.h"
 
 ProjectileComponent::ProjectileComponent(int rng, int sp, Vector2D vel)

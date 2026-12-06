@@ -1,4 +1,8 @@
 #include "ECS/GamepadController.h"
+
+#include "ECS/ShootingComponent.h"
+#include "ECS/SpriteComponent.h"
+#include "ECS/TransformComponent.h"
 #include "Logger.h"
 
 GamepadController::~GamepadController() {

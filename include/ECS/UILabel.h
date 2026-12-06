@@ -1,12 +1,12 @@
 #pragma once
 
-#include "../AssetManager.h"
-#include "../Game.h"
 #include "ECS.h"
 
 #include <SDL.h>
 #include <SDL_ttf.h>
 #include <string>
+
+enum class FontId;
 
 class UILabel : public Component {
 public:

@@ -1,13 +1,13 @@
 #pragma once
 
-#include "ECS/ECS.h"
 #include "SDL_ttf.h"
-#include "TextureManager.h"
 #include "Vector2D.h"
 #include <SDL.h>
 
 #include <map>
 #include <string>
+
+class Manager;
 
 enum class TextureId {
   Terrain,

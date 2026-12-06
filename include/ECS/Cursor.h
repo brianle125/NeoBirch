@@ -3,10 +3,10 @@
 
 #include "ECS.h"
 #include "TransformComponent.h"
-#include "TextureManager.h"
 #include "Vector2D.h"
 #include "Config.h"
 
+#include <SDL.h>
 #include <numbers>
 
 

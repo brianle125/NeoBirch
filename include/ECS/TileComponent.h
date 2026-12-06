@@ -1,10 +1,10 @@
 #pragma once
 
-#include "../AssetManager.h"
-#include "../Game.h"
-#include "../TextureManager.h"
 #include "../Vector2D.h"
 #include "ECS.h"
+#include <SDL.h>
+
+enum class TextureId;
 
 class TileComponent : public Component {
 public:

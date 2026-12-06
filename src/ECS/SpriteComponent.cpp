@@ -1,5 +1,10 @@
 #include "ECS/SpriteComponent.h"
 
+#include "AssetManager.h"
+#include "ECS/TransformComponent.h"
+#include "Game.h"
+#include "TextureManager.h"
+
 SpriteComponent::SpriteComponent() = default;
 
 SpriteComponent::SpriteComponent(TextureId id) { setTex(id); }
