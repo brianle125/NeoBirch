@@ -16,14 +16,15 @@ enum class TextureId {
 };
 
 enum class FontId {
-  Arial
+  Arial,
+  m5x7,
 };
 
 enum class FontSize : int {
   Small = 12,
   Regular = 16,
   Large = 24,
-  Title = 32
+  SuperLarge = 32
 };
 
 class AssetManager {

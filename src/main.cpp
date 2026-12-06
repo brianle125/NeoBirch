@@ -7,15 +7,13 @@ using namespace Config;
 std::unique_ptr<Game> game;
 
 int main(int argc, char *argv[]) {
-
-  const int FPS = 60;
-  const int frameDelay = 1000 / FPS;
+  const int frameDelay = 1000 / Config::FPS;
 
   Uint32 frameStart;
   int frameTime;
 
   game = std::make_unique<Game>();
-  game->init("NeoBirch", WINDOW_WIDTH, WINDOW_HEIGHT, false);
+  game->init(Config::WINDOW_TITLE, WINDOW_WIDTH, WINDOW_HEIGHT, false);
 
   while (game->running()) {
     frameStart = SDL_GetTicks();

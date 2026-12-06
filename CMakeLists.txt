@@ -134,7 +134,7 @@ find_package(SDL2_ttf REQUIRED CONFIG)
 find_package(SDL2_mixer REQUIRED CONFIG)
 
 
-if(LINUX)
+if(UNIX AND NOT APPLE)
     target_link_libraries(${PROJECT_NAME} PRIVATE
         SDL2::SDL2
         SDL2_image::SDL2_image

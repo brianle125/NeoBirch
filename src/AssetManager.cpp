@@ -5,13 +5,14 @@
 namespace {
   constexpr std::string_view kTexturePaths[] = {
     "assets/terrain_ss.png",
-    "assets/wizard_anims.png",
+    "assets/enemy.png",
     "assets/proj.png",
     "assets/window.png"
   };
 
   constexpr std::string_view kFontFamilies[] = {
-    "assets/arial.ttf"
+    "assets/arial.ttf",
+    "assets/m5x7.ttf"
   };
 
   const std::string_view GetTexturePath(TextureId id) {

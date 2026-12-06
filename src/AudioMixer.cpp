@@ -3,6 +3,8 @@
 #include "Config.h"
 #include "Logger.h"
 
+#include <algorithm>
+
 using namespace Config;
 
 AudioMixer::AudioMixer() : musicVolume(DEFAULT_VOLUME), gMusic(nullptr) {
@@ -18,12 +20,13 @@ AudioMixer::AudioMixer() : musicVolume(DEFAULT_VOLUME), gMusic(nullptr) {
     Logger::Error("Failed to load beat music! SDL_mixer Error: ",
                   Mix_GetError());
   }
+  Mix_VolumeMusic(DEFAULT_VOLUME);
 
   // Load sound effects into map
   soundEffects[GAME_OVER] = Mix_LoadWAV("assets/audio/snoring_sfx.mp3");
+  soundEffects[MENU_SELECT] = Mix_LoadWAV("assets/audio/menu_select.mp3");
 
   if (Mix_PlayingMusic() == 0) {
-    // Play the music; commenting this out until I get a better track on loop
     Mix_PlayMusic(gMusic, -1);
   }
 }
@@ -52,4 +55,9 @@ void AudioMixer::playSound(SoundEffect sound) {
       return;
     Mix_PlayChannel(CHANNEL_SOUNDS, gSound, 0);
   }
+}
+
+void AudioMixer::setMusicVolume(int val) {
+  musicVolume = std::clamp(val, 0, 100) * MIX_MAX_VOLUME / 100;
+  Mix_VolumeMusic(musicVolume);
 }
