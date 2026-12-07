@@ -42,7 +42,7 @@ void AssetManager::CreateProjectile(Vector2D pos, Vector2D vel, int range,
                                     int speed, TextureId textureId) {
   auto &projectile(manager->addEntity());
   projectile.addComponent<TransformComponent>(pos.x, pos.y, 32, 32, 1);
-  projectile.addComponent<SpriteComponent>(textureId, false);
+  projectile.addComponent<SpriteComponent>(textureId);
   projectile.addComponent<ProjectileComponent>(range, speed, vel);
   projectile.addComponent<ColliderComponent>(PROJECTILE);
   projectile.addGroup(Game::groupProjectiles);

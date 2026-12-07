@@ -5,6 +5,7 @@
 #include "ECS.h"
 #include "TransformComponent.h"
 #include "SpriteComponent.h"
+#include "AnimatorComponent.h"
 #include "ShootingComponent.h"
 
 #include <SDL_gamecontroller.h>
@@ -32,6 +33,7 @@ private:
   SDL_GameController *findController();
 
   TransformComponent *transform;
+  AnimatorComponent *animation;
   ShootingComponent *shooter;
   SpriteComponent *sprite;
   SDL_GameController* controller;

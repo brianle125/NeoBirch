@@ -1,4 +1,5 @@
 #include "Game.h"
+#include "ECS/AnimatorComponent.h"
 #include "AssetManager.h"
 #include "AudioMixer.h"
 #include "Collision.h"
@@ -91,7 +92,11 @@ void Game::init(const char *title, int width, int height, bool fullscreen) {
   player.addComponent<TransformComponent>(PLAYER_START_X, PLAYER_START_Y,
                                           PLAYER_HEIGHT, PLAYER_WIDTH,
                                           PLAYER_SCALE);
-  player.addComponent<SpriteComponent>(TextureId::Player, true);
+  auto &playerAnimation = player.addComponent<AnimatorComponent>();
+  playerAnimation.addAnimation("Idle", 0, 1, 100);
+  playerAnimation.addAnimation("Walk", 1, 3, 100);
+  playerAnimation.playAnimation("Idle");
+  player.addComponent<SpriteComponent>(TextureId::Player);
   player.addComponent<ShootingComponent>();
   player.addComponent<ColliderComponent>("player");
   player.addComponent<HealthComponent>(0, PLAYER_HEALTH);
