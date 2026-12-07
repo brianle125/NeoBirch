@@ -1,11 +1,10 @@
 #pragma once
 
 struct Animation {
+  Animation(int row, int frameCount, int frameDurationMs);
 
-  int index;
-  int frames;
-  int speed;
+  int row;
+  int frameCount;
+  int frameDurationMs;
 
-  Animation();
-  Animation(int i, int f, int s);
 };

@@ -1,9 +1,4 @@
 #include "ECS/Animation.h"
 
-Animation::Animation() = default;
-
-Animation::Animation(int i, int f, int s) {
-  index = i;
-  frames = f;
-  speed = s;
-}
+Animation::Animation(int row, int frameCount, int frameDurationMs)
+    : row(row), frameCount(frameCount), frameDurationMs(frameDurationMs) {}

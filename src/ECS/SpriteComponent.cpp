@@ -4,19 +4,6 @@ SpriteComponent::SpriteComponent() = default;
 
 SpriteComponent::SpriteComponent(TextureId id) { setTex(id); }
 
-SpriteComponent::SpriteComponent(TextureId id, bool isAnimated) {
-  animated = isAnimated;
-
-  Animation idle = Animation(0, 1, 100);
-  Animation walk = Animation(1, 3, 100);
-
-  animations.emplace("Idle", idle);
-  animations.emplace("Walk", walk);
-  Play("Idle");
-
-  setTex(id);
-}
-
 SpriteComponent::~SpriteComponent() = default;
 
 void SpriteComponent::setTex(TextureId id) {
@@ -25,19 +12,17 @@ void SpriteComponent::setTex(TextureId id) {
 
 void SpriteComponent::init() {
   transform = &entity->getComponent<TransformComponent>();
+  if (entity->hasComponent<AnimatorComponent>()) {
+    animation = &entity->getComponent<AnimatorComponent>();
+  }
   srcRect.x = srcRect.y = 0;
   srcRect.w = transform->width;
   srcRect.h = transform->height;
 }
 
 void SpriteComponent::update() {
-  if (animated && speed > 0 && frames > 0) {
-    srcRect.x = srcRect.w * static_cast<int>((SDL_GetTicks() / speed) % frames);
-  } else {
-    srcRect.x = 0;
-  }
-
-  srcRect.y = animIndex * transform->height;
+  srcRect.x = animation ? animation->currentFrame() * srcRect.w : 0;
+  srcRect.y = animation ? animation->animationRow() * srcRect.h : 0;
 
   destRect.x = static_cast<int>(transform->position.x - Game::camera.x);
   destRect.y = static_cast<int>(transform->position.y - Game::camera.y);
@@ -47,10 +32,4 @@ void SpriteComponent::update() {
 
 void SpriteComponent::draw() {
   TextureManager::Draw(texture, srcRect, destRect, spriteFlip);
-}
-
-void SpriteComponent::Play(const std::string animName) {
-  frames = animations[animName].frames;
-  animIndex = animations[animName].index;
-  speed = animations[animName].speed;
 }

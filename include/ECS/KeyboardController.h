@@ -5,6 +5,7 @@
 #include "ECS.h"
 #include "TransformComponent.h"
 #include "SpriteComponent.h"
+#include "AnimatorComponent.h"
 #include "ShootingComponent.h"
 
 // Direction enum for movement
@@ -17,6 +18,7 @@ enum Direction {
 class KeyboardController : public Component {
 public:
   TransformComponent *transform;
+  AnimatorComponent *animation;
   ShootingComponent *shooter;
   SpriteComponent *sprite;
 

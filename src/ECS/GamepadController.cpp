@@ -58,16 +58,17 @@ void GamepadController::processMovement() {
   }
 
   if (transform->velocity.x != 0 || transform->velocity.y != 0) {
-    sprite->Play("Walk");
+    animation->playAnimation("Walk");
   } else {
     transform->velocity.x = 0;
     transform->velocity.y = 0;
-    sprite->Play("Idle");
+    animation->playAnimation("Idle");
   }
 }
 
 void GamepadController::init() {
   transform = &entity->getComponent<TransformComponent>();
+  animation = &entity->getComponent<AnimatorComponent>();
   shooter = &entity->getComponent<ShootingComponent>();
   sprite = &entity->getComponent<SpriteComponent>();
   controller = findController();
