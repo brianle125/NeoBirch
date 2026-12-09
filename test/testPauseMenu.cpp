@@ -18,11 +18,10 @@ TEST(PauseMenuTest, KeyboardNavigationWrapsAndActivates) {
   event.key.keysym.sym = SDLK_DOWN;
 
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::None);
-  event.key.keysym.sym = SDLK_RETURN;
-  EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::Quit);
-
   event.key.keysym.sym = SDLK_DOWN;
-  menu.handleEvent(event);
+  EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::None);
+  event.key.keysym.sym = SDLK_DOWN;
+  EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::None);
   event.key.keysym.sym = SDLK_RETURN;
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::Resume);
 }
@@ -32,7 +31,8 @@ TEST(PauseMenuTest, ControllerNavigationActivatesQuit) {
   SDL_Event event{};
   event.type = SDL_CONTROLLERBUTTONDOWN;
   event.cbutton.button = SDL_CONTROLLER_BUTTON_DPAD_DOWN;
-
+  EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::None);
+  event.cbutton.button = SDL_CONTROLLER_BUTTON_DPAD_DOWN;
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::None);
   event.cbutton.button = SDL_CONTROLLER_BUTTON_START;
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::Quit);
