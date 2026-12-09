@@ -9,7 +9,6 @@ jobs:
     name: Build on ${{ matrix.os }} (${{ matrix.arch }})
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
@@ -32,7 +31,7 @@ jobs:
 
       - name: Build (Linux)
         if: runner.os == 'Linux'
-        run: cmake --build build
+        run: cmake --build build --target NeoBirch
 
       # ---------------- POST-BUILD ----------------
       - name: Verify executable
