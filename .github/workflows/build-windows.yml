@@ -62,7 +62,7 @@ jobs:
         run: dir build
 
       - name: Build (Windows)
-        run: cmake --build build --preset conan-release
+        run: cmake --build build --preset conan-release --target NeoBirch
 
       - name: Clean Conan cache
         run: conan cache clean "*" --source --build --download

@@ -1,0 +1,74 @@
+name: Unit tests (Ubuntu)
+
+on:
+  workflow_run:
+    workflows: [Build NeoBirch (Windows)]
+    types: [completed]
+  
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  test:
+    name: Run Ubuntu tests
+    runs-on: windows-latest
+    env:
+      CONAN_HOME: ${{ github.workspace }}/.conan2
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            arch: x64
+
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Set up MSVC environment variables
+        uses: TheMrMilchmann/setup-msvc-dev@v4
+        with:
+          arch: x64
+
+      - name: Install conan
+        run: |
+          pip install conan
+      
+      - name: Create default Conan profile
+        run: conan profile detect --force
+
+      - name: Show Conan profile
+        run: conan profile show -pr default
+
+      - name: Cache Conan packages
+        id: cache-conan
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CONAN_HOME }}/p
+          key: conan-${{ runner.os }}-${{ matrix.arch }}-${{ hashFiles('**/conanfile.txt') }}
+          restore-keys: |
+            conan-${{ runner.os }}-${{ matrix.arch }}-
+
+      - name: Install dependencies (Windows)
+        run: conan install . --build=missing --output-folder build -c tools.cmake.cmaketoolchain:generator=Ninja -vv
+      
+      - name: Configure CMake
+        run: cmake --preset conan-release
+
+      - name: Inspect Conan output
+        run: dir build
+
+      - name: Build (Windows)
+        run: cmake --build build --preset conan-release --target NeoBirchTests
+
+      - name: Run unit tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Clean Conan cache
+        run: conan cache clean "*" --source --build --download
