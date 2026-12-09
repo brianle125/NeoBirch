@@ -13,7 +13,11 @@ jobs:
   test:
     name: Run Ubuntu tests
     runs-on: ubuntu-latest
-
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            arch: x64
     steps:
       - name: Checkout source
         uses: actions/checkout@v4

@@ -13,7 +13,6 @@ jobs:
     env:
       CONAN_HOME: ${{ github.workspace }}/.conan2
     strategy:
-      fail-fast: false
       matrix:
         include:
           - os: windows-latest

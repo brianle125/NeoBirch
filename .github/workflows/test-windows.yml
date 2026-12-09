@@ -1,4 +1,4 @@
-name: Unit tests (Ubuntu)
+name: Unit tests (Windows)
 
 on:
   workflow_run:
@@ -10,12 +10,11 @@ on:
 
 jobs:
   test:
-    name: Run Ubuntu tests
+    name: Run Windows tests
     runs-on: windows-latest
     env:
       CONAN_HOME: ${{ github.workspace }}/.conan2
     strategy:
-      fail-fast: false
       matrix:
         include:
           - os: windows-latest
