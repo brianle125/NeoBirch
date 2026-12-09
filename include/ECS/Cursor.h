@@ -9,6 +9,7 @@
 
 #include <numbers>
 
+class GamepadController;
 
 class Cursor : public Component {
 public:
@@ -19,8 +20,14 @@ public:
     Vector2D getCursorPosition();
 private:
     TransformComponent* transform;
+    GamepadController* gamepad;
     Vector2D pos;
     SDL_Texture* texture;
+    int lastMouseX = 0;
+    int lastMouseY = 0;
+    bool initializedMousePosition = false;
+    bool aimingFromGamepad = false;
+    bool gamepadWasAiming = false;
 };
 
 #endif

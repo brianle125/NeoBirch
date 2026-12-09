@@ -1,5 +1,6 @@
 #pragma once
 #include "ColliderComponent.h"
+#include "Cursor.h"
 #include "ECS.h"
 #include "HealthComponent.h"
 #include "KeyboardController.h"

@@ -1,22 +1,59 @@
 #include "ECS/Cursor.h"
 
+#include "ECS/GamepadController.h"
 #include "Game.h"
 
 #include <cmath>
 
 void Cursor::init() {
   transform = &entity->getComponent<TransformComponent>();
+  gamepad = &entity->getComponent<GamepadController>();
   texture = TextureManager::LoadTexture("assets/aimer.png");
-  pos = Vector2D(0.0f, 0.0f);
+
+  int mouseX, mouseY;
+  SDL_GetMouseState(&mouseX, &mouseY);
+  lastMouseX = mouseX;
+  lastMouseY = mouseY;
+  initializedMousePosition = true;
+  pos = Vector2D(static_cast<float>(mouseX) + Game::camera.x,
+                 static_cast<float>(mouseY) + Game::camera.y);
 }
 
 void Cursor::update() {
   int mouseX, mouseY;
   SDL_GetMouseState(&mouseX, &mouseY);
-  Vector2D target(static_cast<float>(mouseX) + Game::camera.x,
-                  static_cast<float>(mouseY) + Game::camera.y);
 
-  pos = target;
+  bool mouseMoved = !initializedMousePosition ||
+                    mouseX != lastMouseX || mouseY != lastMouseY;
+  initializedMousePosition = true;
+  lastMouseX = mouseX;
+  lastMouseY = mouseY;
+
+  if (mouseMoved) {
+    pos = Vector2D(static_cast<float>(mouseX) + Game::camera.x,
+                   static_cast<float>(mouseY) + Game::camera.y);
+    aimingFromGamepad = false;
+  }
+
+  bool gamepadIsAiming = gamepad->isAimingWithGamepad();
+  if (gamepadIsAiming) {
+    if (!gamepadWasAiming && !mouseMoved) {
+      aimingFromGamepad = true;
+    }
+
+    if (aimingFromGamepad) {
+      Vector2D playerPos = transform->position;
+      float centerOffsetX =
+          (Config::SPRITE_RESOLUTION / 2) * transform->scale;
+      float centerOffsetY =
+          (Config::SPRITE_RESOLUTION / 2) * transform->scale;
+      Vector2D playerCenter =
+          playerPos + Vector2D(centerOffsetX, centerOffsetY);
+      pos = playerCenter + (gamepad->getAimDirection() * 200.0f);
+    }
+  }
+
+  gamepadWasAiming = gamepadIsAiming;
 }
 
 void Cursor::draw() {
@@ -60,4 +97,4 @@ void Cursor::draw() {
                    SDL_FLIP_NONE);
 }
 
-Vector2D Cursor::getCursorPosition() { return transform->position; }
+Vector2D Cursor::getCursorPosition() { return pos; }

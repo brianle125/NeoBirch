@@ -1,6 +1,8 @@
 #include "ECS/GamepadController.h"
 #include "Logger.h"
 
+#include <cmath>
+
 GamepadController::~GamepadController() {
   if (controller) {
     SDL_GameControllerClose(controller);
@@ -12,6 +14,8 @@ void GamepadController::onControllerDisconnected() {
     SDL_GameControllerClose(controller);
     controller = nullptr;
   }
+  aimingWithGamepad = false;
+  aimDirection = Vector2D(0.0f, 0.0f);
 }
 
 void GamepadController::processMovement() {
@@ -66,6 +70,28 @@ void GamepadController::processMovement() {
   }
 }
 
+void GamepadController::processAiming() {
+  Sint16 rightX = SDL_GameControllerGetAxis(
+      controller, SDL_GameControllerAxis::SDL_CONTROLLER_AXIS_RIGHTX);
+  Sint16 rightY = SDL_GameControllerGetAxis(
+      controller, SDL_GameControllerAxis::SDL_CONTROLLER_AXIS_RIGHTY);
+
+  float x = static_cast<float>(rightX);
+  float y = static_cast<float>(rightY);
+  float magnitude = std::sqrt(x * x + y * y);
+
+  aimingWithGamepad = magnitude > JOYSTICK_DEAD_ZONE;
+  if (aimingWithGamepad) {
+    aimDirection = Vector2D(x / magnitude, y / magnitude);
+  }
+}
+
+Vector2D GamepadController::getAimDirection() const { return aimDirection; }
+
+bool GamepadController::isAimingWithGamepad() const {
+  return aimingWithGamepad;
+}
+
 void GamepadController::init() {
   transform = &entity->getComponent<TransformComponent>();
   animation = &entity->getComponent<AnimatorComponent>();
@@ -86,6 +112,7 @@ void GamepadController::update() {
     Logger::Info("Controller detected.");
   }
   processMovement();
+  processAiming();
 }
 
 SDL_GameController *GamepadController::findController() {
