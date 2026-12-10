@@ -30,10 +30,11 @@ void Cursor::update() {
   lastMouseY = mouseY;
 
   if (mouseMoved) {
-    pos = Vector2D(static_cast<float>(mouseX) + Game::camera.x,
-                   static_cast<float>(mouseY) + Game::camera.y);
     aimingFromGamepad = false;
   }
+
+  pos = Vector2D(static_cast<float>(mouseX) + Game::camera.x,
+                   static_cast<float>(mouseY) + Game::camera.y);
 
   bool gamepadIsAiming = gamepad->isAimingWithGamepad();
   if (gamepadIsAiming) {
@@ -66,11 +67,8 @@ void Cursor::draw() {
   int aimerLength = 200;
 
   Vector2D normalizedDirection = direction.normalize();
-  Vector2D endPoint = playerCenter + (normalizedDirection * aimerLength);
   int startX = static_cast<int>(playerCenter.x - Game::camera.x);
   int startY = static_cast<int>(playerCenter.y - Game::camera.y);
-  int endX = static_cast<int>(endPoint.x - Game::camera.x);
-  int endY = static_cast<int>(endPoint.y - Game::camera.y);
 
   SDL_Rect dest;
   int aimerW, aimerH;

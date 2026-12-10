@@ -17,16 +17,12 @@ enum Direction {
 
 class KeyboardController : public Component {
 public:
+  void init() override;
+  void update() override;
+
+private:
   TransformComponent *transform;
   AnimatorComponent *animation;
   ShootingComponent *shooter;
   SpriteComponent *sprite;
-
-    void init() override;
-    void update() override;
-
-private:
-  // Params for rate of fire
-  Uint32 lastShotTime = 0;
-  Uint32 shotCooldown = 250;
 };
