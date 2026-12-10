@@ -26,8 +26,12 @@ public:
   ~GamepadController() override;
   void onControllerDisconnected();
   void processMovement();
+  void processAiming();
   void init() override;
   void update() override;
+
+  Vector2D getAimDirection() const;
+  bool isAimingWithGamepad() const;
 
 private:
   SDL_GameController *findController();
@@ -37,4 +41,6 @@ private:
   ShootingComponent *shooter;
   SpriteComponent *sprite;
   SDL_GameController* controller;
+  Vector2D aimDirection;
+  bool aimingWithGamepad = false;
 };

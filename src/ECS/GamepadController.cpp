@@ -1,6 +1,8 @@
 #include "ECS/GamepadController.h"
 #include "Logger.h"
 
+#include <cmath>
+
 GamepadController::~GamepadController() {
   if (controller) {
     SDL_GameControllerClose(controller);
@@ -12,6 +14,8 @@ void GamepadController::onControllerDisconnected() {
     SDL_GameControllerClose(controller);
     controller = nullptr;
   }
+  aimingWithGamepad = false;
+  aimDirection = Vector2D(0.0f, 0.0f);
 }
 
 void GamepadController::processMovement() {
@@ -20,50 +24,75 @@ void GamepadController::processMovement() {
   Sint16 yAxis = SDL_GameControllerGetAxis(
       controller, SDL_GameControllerAxis::SDL_CONTROLLER_AXIS_LEFTY);
 
-  transform->velocity.x = 0;
-  transform->velocity.y = 0;
+  int velocityX = 0;
+  int velocityY = 0;
 
   if (xAxis < -JOYSTICK_DEAD_ZONE) {
-    transform->velocity.x = Gamepad::DIR_NEGATIVE;
+    velocityX = Gamepad::DIR_NEGATIVE;
     sprite->spriteFlip = SDL_FLIP_HORIZONTAL;
   } else if (xAxis > JOYSTICK_DEAD_ZONE) {
-    transform->velocity.x = Gamepad::DIR_POSITIVE;
+    velocityX = Gamepad::DIR_POSITIVE;
     sprite->spriteFlip = SDL_FLIP_NONE;
   }
 
   if (yAxis < -JOYSTICK_DEAD_ZONE) {
-    transform->velocity.y = Gamepad::DIR_NEGATIVE;
+    velocityY = Gamepad::DIR_NEGATIVE;
   } else if (yAxis > JOYSTICK_DEAD_ZONE) {
-    transform->velocity.y = Gamepad::DIR_POSITIVE;
+    velocityY = Gamepad::DIR_POSITIVE;
   }
 
   if (SDL_GameControllerGetButton(
           controller,
           SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_DPAD_UP)) {
-    transform->velocity.y = Gamepad::DIR_NEGATIVE;
+    velocityY = Gamepad::DIR_NEGATIVE;
   } else if (SDL_GameControllerGetButton(
                  controller,
                  SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_DPAD_DOWN)) {
-    transform->velocity.y = Gamepad::DIR_POSITIVE;
-  } else if (SDL_GameControllerGetButton(
-                 controller,
-                 SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_DPAD_RIGHT)) {
-    transform->velocity.x = Gamepad::DIR_POSITIVE;
+    velocityY = Gamepad::DIR_POSITIVE;
+  }
+
+  if (SDL_GameControllerGetButton(
+          controller,
+          SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_DPAD_RIGHT)) {
+    velocityX = Gamepad::DIR_POSITIVE;
     sprite->spriteFlip = SDL_FLIP_NONE;
   } else if (SDL_GameControllerGetButton(
                  controller,
                  SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_DPAD_LEFT)) {
-    transform->velocity.x = Gamepad::DIR_NEGATIVE;
+    velocityX = Gamepad::DIR_NEGATIVE;
     sprite->spriteFlip = SDL_FLIP_HORIZONTAL;
   }
 
-  if (transform->velocity.x != 0 || transform->velocity.y != 0) {
-    animation->playAnimation("Walk");
-  } else {
-    transform->velocity.x = 0;
-    transform->velocity.y = 0;
+  if (velocityX == 0 && velocityY == 0) {
     animation->playAnimation("Idle");
+  } else {
+    animation->playAnimation("Walk");
   }
+
+  transform->velocity.x = static_cast<float>(velocityX);
+  transform->velocity.y = static_cast<float>(velocityY);
+}
+
+void GamepadController::processAiming() {
+  Sint16 rightX = SDL_GameControllerGetAxis(
+      controller, SDL_GameControllerAxis::SDL_CONTROLLER_AXIS_RIGHTX);
+  Sint16 rightY = SDL_GameControllerGetAxis(
+      controller, SDL_GameControllerAxis::SDL_CONTROLLER_AXIS_RIGHTY);
+
+  float x = static_cast<float>(rightX);
+  float y = static_cast<float>(rightY);
+  float magnitude = std::sqrt(x * x + y * y);
+
+  aimingWithGamepad = magnitude > JOYSTICK_DEAD_ZONE;
+  if (aimingWithGamepad) {
+    aimDirection = Vector2D(x / magnitude, y / magnitude);
+  }
+}
+
+Vector2D GamepadController::getAimDirection() const { return aimDirection; }
+
+bool GamepadController::isAimingWithGamepad() const {
+  return aimingWithGamepad;
 }
 
 void GamepadController::init() {
@@ -86,6 +115,7 @@ void GamepadController::update() {
     Logger::Info("Controller detected.");
   }
   processMovement();
+  processAiming();
 }
 
 SDL_GameController *GamepadController::findController() {

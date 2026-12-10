@@ -102,6 +102,7 @@ void Game::init(const char *title, int width, int height, bool fullscreen) {
   player.addComponent<HealthComponent>(0, PLAYER_HEALTH);
   player.addComponent<KeyboardController>();
   player.addComponent<GamepadController>();
+  player.addComponent<Cursor>();
   player.addGroup(groupPlayers);
 
   // SDL_Color white = {255, 255, 255, 255};
