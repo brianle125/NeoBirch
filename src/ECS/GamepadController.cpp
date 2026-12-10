@@ -63,12 +63,6 @@ void GamepadController::processMovement() {
     sprite->spriteFlip = SDL_FLIP_HORIZONTAL;
   }
 
-  if (velocityX == 0 && velocityY == 0) {
-    animation->playAnimation("Idle");
-  } else {
-    animation->playAnimation("Walk");
-  }
-
   transform->velocity.x = static_cast<float>(velocityX);
   transform->velocity.y = static_cast<float>(velocityY);
 }
@@ -97,7 +91,6 @@ bool GamepadController::isAimingWithGamepad() const {
 
 void GamepadController::init() {
   transform = &entity->getComponent<TransformComponent>();
-  animation = &entity->getComponent<AnimatorComponent>();
   shooter = &entity->getComponent<ShootingComponent>();
   sprite = &entity->getComponent<SpriteComponent>();
   controller = findController();
