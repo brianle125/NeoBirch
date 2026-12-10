@@ -33,8 +33,4 @@ void KeyboardController::update() {
   } else {
     transform->velocity.x = DIR_NONE;
   }
-
-  if (keyState[SDL_SCANCODE_ESCAPE]) {
-    Game::isRunning = false;
-  }
 }
