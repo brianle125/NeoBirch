@@ -18,9 +18,10 @@ class KeyboardController : public Component {
 public:
   void init() override;
   void update() override;
+  Vector2D getMovementVelocity() const;
 
 private:
-  TransformComponent *transform;
   ShootingComponent *shooter;
   SpriteComponent *sprite;
+  Vector2D movementVelocity;
 };

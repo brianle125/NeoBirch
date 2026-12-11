@@ -26,7 +26,9 @@ void GamepadController::processMovement() {
 
   int velocityX = 0;
   int velocityY = 0;
-
+  bool hasMovementInput = std::abs(xAxis) > JOYSTICK_DEAD_ZONE ||
+                          std::abs(yAxis) > JOYSTICK_DEAD_ZONE;
+  
   if (xAxis < -JOYSTICK_DEAD_ZONE) {
     velocityX = Gamepad::DIR_NEGATIVE;
     sprite->spriteFlip = SDL_FLIP_HORIZONTAL;
@@ -45,10 +47,12 @@ void GamepadController::processMovement() {
           controller,
           SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_DPAD_UP)) {
     velocityY = Gamepad::DIR_NEGATIVE;
+    hasMovementInput = true;
   } else if (SDL_GameControllerGetButton(
                  controller,
                  SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_DPAD_DOWN)) {
     velocityY = Gamepad::DIR_POSITIVE;
+    hasMovementInput = true;
   }
 
   if (SDL_GameControllerGetButton(
@@ -56,15 +60,21 @@ void GamepadController::processMovement() {
           SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_DPAD_RIGHT)) {
     velocityX = Gamepad::DIR_POSITIVE;
     sprite->spriteFlip = SDL_FLIP_NONE;
+    hasMovementInput = true;
   } else if (SDL_GameControllerGetButton(
                  controller,
                  SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_DPAD_LEFT)) {
     velocityX = Gamepad::DIR_NEGATIVE;
     sprite->spriteFlip = SDL_FLIP_HORIZONTAL;
+    hasMovementInput = true;
   }
 
-  transform->velocity.x = static_cast<float>(velocityX);
-  transform->velocity.y = static_cast<float>(velocityY);
+  if (hasMovementInput) {
+    movementVelocity = Vector2D(static_cast<float>(velocityX),
+                                static_cast<float>(velocityY));
+  } else {
+    movementVelocity = Vector2D(0.0f, 0.0f);
+  }
 }
 
 void GamepadController::processAiming() {
@@ -85,14 +95,18 @@ void GamepadController::processAiming() {
 
 Vector2D GamepadController::getAimDirection() const { return aimDirection; }
 
+Vector2D GamepadController::getMovementVelocity() const {
+  return movementVelocity;
+}
+
 bool GamepadController::isAimingWithGamepad() const {
   return aimingWithGamepad;
 }
 
 void GamepadController::init() {
-  transform = &entity->getComponent<TransformComponent>();
   shooter = &entity->getComponent<ShootingComponent>();
   sprite = &entity->getComponent<SpriteComponent>();
+  movementVelocity = Vector2D(0.0f, 0.0f);
   controller = findController();
 
   if (!controller) {

@@ -31,14 +31,15 @@ public:
 
   Vector2D getAimDirection() const;
   bool isAimingWithGamepad() const;
+  Vector2D getMovementVelocity() const;
 
 private:
   SDL_GameController *findController();
 
-  TransformComponent *transform;
   ShootingComponent *shooter;
   SpriteComponent *sprite;
   SDL_GameController* controller;
   Vector2D aimDirection;
+  Vector2D movementVelocity;
   bool aimingWithGamepad = false;
 };

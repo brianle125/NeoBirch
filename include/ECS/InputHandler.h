@@ -3,6 +3,8 @@
 #include "AnimatorComponent.h"
 #include "ECS.h"
 #include "TransformComponent.h"
+#include "KeyboardController.h"
+#include "GamepadController.h"
 
 class InputHandler : public Component {
 public:
@@ -12,4 +14,6 @@ public:
 private:
 	TransformComponent *transform;
 	AnimatorComponent *animation;
+	KeyboardController *keyboard;
+	GamepadController *gamepad;
 };
