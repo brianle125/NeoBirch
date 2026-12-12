@@ -15,7 +15,8 @@ void GamepadController::onControllerDisconnected() {
     controller = nullptr;
   }
   aimingWithGamepad = false;
-  aimDirection = Vector2D(0.0f, 0.0f);
+  aimDirection = aimDirection.Zero();
+  movementVelocity = movementVelocity.Zero();
 }
 
 void GamepadController::processMovement() {
