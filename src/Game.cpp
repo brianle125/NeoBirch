@@ -6,6 +6,7 @@
 #include "Config.h"
 #include "ECS/Components.h"
 #include "ECS/CameraSystem.h"
+#include "ECS/InputHandler.h"
 #include "ECS/PhysicsSystem.h"
 #include "ECS/ProjectileSystem.h"
 #include "Logger.h"
@@ -102,6 +103,7 @@ void Game::init(const char *title, int width, int height, bool fullscreen) {
   player.addComponent<HealthComponent>(0, PLAYER_HEALTH);
   player.addComponent<KeyboardController>();
   player.addComponent<GamepadController>();
+  player.addComponent<InputHandler>();
   player.addComponent<Cursor>();
   player.addGroup(groupPlayers);
 
@@ -123,7 +125,7 @@ void Game::handleEvents() {
         if (event.key.keysym.sym == SDLK_g) {
           enterGameOver();
         }
-        else if (event.key.keysym.sym == SDLK_p) {
+        else if (event.key.keysym.sym == SDLK_p || event.key.keysym.sym == SDLK_ESCAPE) {
           togglePause();
           mixer.playSound(MENU_SELECT);
         }

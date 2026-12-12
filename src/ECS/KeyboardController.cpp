@@ -1,50 +1,40 @@
 #include "ECS/KeyboardController.h"
 
 void KeyboardController::init() {
-  transform = &entity->getComponent<TransformComponent>();
-  animation = &entity->getComponent<AnimatorComponent>();
   sprite = &entity->getComponent<SpriteComponent>();
   shooter = &entity->getComponent<ShootingComponent>();
+  movementVelocity = Vector2D(0.0f, 0.0f);
 }
 
 void KeyboardController::update() {
   int mouseX, mouseY;
   SDL_GetMouseState(&mouseX, &mouseY);
-  Uint32 currentTime = SDL_GetTicks();
 
   Vector2D target(static_cast<float>(mouseX) + Game::camera.x,
                   static_cast<float>(mouseY) + Game::camera.y);
 
   const Uint8 *keyState = SDL_GetKeyboardState(nullptr);
 
+  float velocityX = DIR_NONE;
+  float velocityY = DIR_NONE;
+
   if (keyState[SDL_SCANCODE_W]) {
-    transform->velocity.y = DIR_NEGATIVE;
-    animation->playAnimation("Walk");
+    velocityY = DIR_NEGATIVE;
   } else if (keyState[SDL_SCANCODE_S]) {
-    transform->velocity.y = DIR_POSITIVE;
-    animation->playAnimation("Walk");
-  } else {
-    transform->velocity.y = DIR_NONE;
+    velocityY = DIR_POSITIVE;
   }
 
   if (keyState[SDL_SCANCODE_A]) {
-    transform->velocity.x = DIR_NEGATIVE;
-    animation->playAnimation("Walk");
+    velocityX = DIR_NEGATIVE;
     sprite->spriteFlip = SDL_FLIP_HORIZONTAL;
   } else if (keyState[SDL_SCANCODE_D]) {
-    transform->velocity.x = DIR_POSITIVE;
-    animation->playAnimation("Walk");
+    velocityX = DIR_POSITIVE;
     sprite->spriteFlip = SDL_FLIP_NONE;
-  } else {
-    transform->velocity.x = DIR_NONE;
   }
 
-  if (!keyState[SDL_SCANCODE_W] && !keyState[SDL_SCANCODE_A] &&
-      !keyState[SDL_SCANCODE_D] && !keyState[SDL_SCANCODE_S]) {
-    animation->playAnimation("Idle");
-  }
+  movementVelocity = Vector2D(velocityX, velocityY);
+}
 
-  if (keyState[SDL_SCANCODE_ESCAPE]) {
-    Game::isRunning = false;
-  }
+Vector2D KeyboardController::getMovementVelocity() const {
+  return movementVelocity;
 }

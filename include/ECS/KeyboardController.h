@@ -5,7 +5,6 @@
 #include "ECS.h"
 #include "TransformComponent.h"
 #include "SpriteComponent.h"
-#include "AnimatorComponent.h"
 #include "ShootingComponent.h"
 
 // Direction enum for movement
@@ -19,10 +18,10 @@ class KeyboardController : public Component {
 public:
   void init() override;
   void update() override;
+  Vector2D getMovementVelocity() const;
 
 private:
-  TransformComponent *transform;
-  AnimatorComponent *animation;
   ShootingComponent *shooter;
   SpriteComponent *sprite;
+  Vector2D movementVelocity;
 };

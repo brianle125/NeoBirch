@@ -33,16 +33,16 @@ void Cursor::update() {
     aimingFromGamepad = false;
   }
 
-  pos = Vector2D(static_cast<float>(mouseX) + Game::camera.x,
-                   static_cast<float>(mouseY) + Game::camera.y);
-
   bool gamepadIsAiming = gamepad->isAimingWithGamepad();
   if (gamepadIsAiming) {
     if (!gamepadWasAiming && !mouseMoved) {
       aimingFromGamepad = true;
     }
 
-    if (aimingFromGamepad) {
+  }
+
+  if (aimingFromGamepad) {
+    if (gamepadIsAiming) {
       Vector2D playerPos = transform->position;
       float centerOffsetX =
           (Config::SPRITE_RESOLUTION / 2) * transform->scale;
@@ -52,6 +52,9 @@ void Cursor::update() {
           playerPos + Vector2D(centerOffsetX, centerOffsetY);
       pos = playerCenter + (gamepad->getAimDirection() * 200.0f);
     }
+  } else {
+    pos = Vector2D(static_cast<float>(mouseX) + Game::camera.x,
+                   static_cast<float>(mouseY) + Game::camera.y);
   }
 
   gamepadWasAiming = gamepadIsAiming;
