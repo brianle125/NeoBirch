@@ -125,7 +125,7 @@ void Game::handleEvents() {
         if (event.key.keysym.sym == SDLK_g) {
           enterGameOver();
         }
-        else if (event.key.keysym.sym == SDLK_p) {
+        else if (event.key.keysym.sym == SDLK_p || event.key.keysym.sym == SDLK_ESCAPE) {
           togglePause();
           mixer.playSound(MENU_SELECT);
         }
