@@ -8,21 +8,30 @@
 #include <sstream>
 #include <utility>
 
+enum class LoggerLevel {
+  Info,
+  Debug,
+  Error
+};
+
 class Logger {
 public:
   template <typename... Args>
   static void Info(Args &&...args) {
-    Write(std::clog, "INFO", std::forward<Args>(args)...);
+    if(level == LoggerLevel::Info)
+      Write(std::clog, "INFO", std::forward<Args>(args)...);
   }
 
   template <typename... Args>
   static void Debug(Args &&...args) {
-    Write(std::cerr, "DEBUG", std::forward<Args>(args)...);
+    if(level == LoggerLevel::Debug || level == LoggerLevel::Error)
+      Write(std::cerr, "DEBUG", std::forward<Args>(args)...);
   }
 
   template <typename... Args>
   static void Error(Args &&...args) {
-    Write(std::cerr, "ERROR", std::forward<Args>(args)...);
+    if(level == LoggerLevel::Error)
+      Write(std::cerr, "ERROR", std::forward<Args>(args)...);
   }
 
 private:
@@ -56,4 +65,5 @@ private:
   }
 
   inline static std::mutex mutex;
+  inline static LoggerLevel level = LoggerLevel::Info;
 };
