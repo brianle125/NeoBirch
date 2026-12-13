@@ -7,13 +7,14 @@ void KeyboardController::init() {
 }
 
 void KeyboardController::update() {
-  int mouseX, mouseY;
+  float mouseX;
+  float mouseY;
   SDL_GetMouseState(&mouseX, &mouseY);
 
-  Vector2D target(static_cast<float>(mouseX) + Game::camera.x,
-                  static_cast<float>(mouseY) + Game::camera.y);
+  Vector2D target(mouseX + Game::camera.x,
+                  mouseY + Game::camera.y);
 
-  const Uint8 *keyState = SDL_GetKeyboardState(nullptr);
+  const bool *keyState = SDL_GetKeyboardState(NULL);
 
   float velocityX = DIR_NONE;
   float velocityY = DIR_NONE;
