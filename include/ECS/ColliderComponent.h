@@ -6,7 +6,7 @@
 #include "TransformComponent.h"
 #include "Config.h"
 
-#include <SDL.h>
+#include <SDL3/SDL.h>
 
 struct ColliderDefinition {
   int offsetX;

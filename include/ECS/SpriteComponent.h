@@ -6,7 +6,7 @@
 #include "AnimatorComponent.h"
 #include "ECS.h"
 #include "TransformComponent.h"
-#include "SDL.h"
+#include <SDL3/SDL.h>
 
 class SpriteComponent : public Component {
 private:
@@ -16,7 +16,7 @@ private:
   SDL_Rect srcRect, destRect;
 
 public:
-  SDL_RendererFlip spriteFlip = SDL_FLIP_NONE;
+  SDL_FlipMode spriteFlip = SDL_FLIP_NONE;
 
   SpriteComponent();
   SpriteComponent(TextureId id);

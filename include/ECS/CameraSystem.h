@@ -2,7 +2,7 @@
 
 #include "ECS.h"
 #include "TransformComponent.h"
-#include <SDL.h>
+#include <SDL3/SDL.h>
 
 static constexpr int xOffset = 400;
 static constexpr int yOffset = 320;
