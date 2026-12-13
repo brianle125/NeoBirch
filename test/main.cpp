@@ -1,11 +1,10 @@
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 #include "gtest/gtest.h"
 #include "Logger.h"
 
 int main(int argc, char *argv[]) {
-    SDL_SetMainReady();
-
-    if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD |
+                  SDL_INIT_EVENTS)) {
       Logger::Error("FATAL: Cannot init SDL: ", SDL_GetError());
       return -1;
     }

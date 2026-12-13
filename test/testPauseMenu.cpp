@@ -5,8 +5,8 @@
 TEST(PauseMenuTest, EnterActivatesResumeByDefault) {
   PauseMenu menu;
   SDL_Event event{};
-  event.type = SDL_KEYDOWN;
-  event.key.keysym.sym = SDLK_RETURN;
+  event.type = SDL_EVENT_KEY_DOWN;
+  event.key.key = SDLK_RETURN;
 
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::Resume);
 }
@@ -14,52 +14,52 @@ TEST(PauseMenuTest, EnterActivatesResumeByDefault) {
 TEST(PauseMenuTest, KeyboardNavigationWrapsAndActivates) {
   PauseMenu menu;
   SDL_Event event{};
-  event.type = SDL_KEYDOWN;
-  event.key.keysym.sym = SDLK_DOWN;
+  event.type = SDL_EVENT_KEY_DOWN;
+  event.key.key = SDLK_DOWN;
 
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::None);
-  event.key.keysym.sym = SDLK_DOWN;
+  event.key.key = SDLK_DOWN;
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::None);
-  event.key.keysym.sym = SDLK_DOWN;
+  event.key.key = SDLK_DOWN;
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::None);
-  event.key.keysym.sym = SDLK_RETURN;
+  event.key.key = SDLK_RETURN;
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::Resume);
 }
 
 TEST(PauseMenuTest, ControllerNavigationActivatesQuit) {
   PauseMenu menu;
   SDL_Event event{};
-  event.type = SDL_CONTROLLERBUTTONDOWN;
-  event.cbutton.button = SDL_CONTROLLER_BUTTON_DPAD_DOWN;
+  event.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN;
+  event.gbutton.button = SDL_GAMEPAD_BUTTON_DPAD_DOWN;
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::None);
-  event.cbutton.button = SDL_CONTROLLER_BUTTON_DPAD_DOWN;
+  event.gbutton.button = SDL_GAMEPAD_BUTTON_DPAD_DOWN;
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::None);
-  event.cbutton.button = SDL_CONTROLLER_BUTTON_START;
+  event.gbutton.button = SDL_GAMEPAD_BUTTON_START;
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::Quit);
 }
 
 TEST(PauseMenuTest, IgnoresRepeatedKeyboardNavigation) {
   PauseMenu menu;
   SDL_Event event{};
-  event.type = SDL_KEYDOWN;
+  event.type = SDL_EVENT_KEY_DOWN;
   event.key.repeat = 1;
-  event.key.keysym.sym = SDLK_DOWN;
+  event.key.key = SDLK_DOWN;
 
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::None);
   event.key.repeat = 0;
-  event.key.keysym.sym = SDLK_RETURN;
+  event.key.key = SDLK_RETURN;
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::Resume);
 }
 
 TEST(PauseMenuTest, ResetSelectsResume) {
   PauseMenu menu;
   SDL_Event event{};
-  event.type = SDL_CONTROLLERBUTTONDOWN;
-  event.cbutton.button = SDL_CONTROLLER_BUTTON_START;
+  event.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN;
+  event.gbutton.button = SDL_GAMEPAD_BUTTON_START;
   menu.handleEvent(event);
 
   menu.reset();
 
-  event.cbutton.button = SDL_CONTROLLER_BUTTON_START;
+  event.gbutton.button = SDL_GAMEPAD_BUTTON_START;
   EXPECT_EQ(menu.handleEvent(event), PauseMenuAction::Resume);
 }
