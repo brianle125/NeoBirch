@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.16.0)
 set(CMAKE_SYSTEM_VERSION 10.0 CACHE STRING "" FORCE)
 
 project(NeoBirch CXX)
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -120,27 +120,31 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 
-find_package(SDL2 REQUIRED CONFIG)
-find_package(SDL2_image REQUIRED CONFIG)
-find_package(SDL2_ttf REQUIRED CONFIG)
-find_package(SDL2_mixer REQUIRED CONFIG)
+find_package(SDL3 REQUIRED CONFIG)
+find_package(SDL3_image REQUIRED CONFIG)
+find_package(SDL3_ttf REQUIRED CONFIG)
+find_package(SDL3_mixer REQUIRED CONFIG)
 
-
-if(UNIX AND NOT APPLE)
-    target_link_libraries(${PROJECT_NAME} PRIVATE
-        SDL2::SDL2
-        SDL2_image::SDL2_image
-        SDL2_ttf::SDL2_ttf
-        SDL2_mixer::SDL2_mixer
-    )
+if(TARGET SDL3_ttf::SDL3_ttf)
+    set(SDL3_TTF_TARGET SDL3_ttf::SDL3_ttf)
 else()
-    target_link_libraries(${PROJECT_NAME} PRIVATE
-        SDL2::SDL2
-        SDL2_image::SDL2_image 
-        sdl_ttf::sdl_ttf
-        SDL2_mixer::SDL2_mixer
-    )
+    set(SDL3_TTF_TARGET SDL3_ttf::SDL3_ttf-static)
 endif()
+
+if(TARGET SDL3_mixer::SDL3_mixer)
+    set(SDL3_MIXER_TARGET SDL3_mixer::SDL3_mixer)
+else()
+    set(SDL3_MIXER_TARGET SDL3_mixer::SDL3_mixer-static)
+endif()
+
+set(SDL3_DEPENDENCIES
+    SDL3::SDL3
+    SDL3_image::SDL3_image
+    ${SDL3_TTF_TARGET}
+    ${SDL3_MIXER_TARGET}
+)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE ${SDL3_DEPENDENCIES})
 
 
 ################################################################################
