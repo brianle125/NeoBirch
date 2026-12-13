@@ -4,8 +4,8 @@
 #include "../Game.h"
 #include "ECS.h"
 
-#include <SDL.h>
-#include <SDL_ttf.h>
+#include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 #include <string>
 
 class UILabel : public Component {
@@ -18,7 +18,7 @@ public:
   void draw() override;
 
 private:
-  SDL_Rect position;
+  SDL_FRect position;
   std::string labelText;
   FontId labelFont;
   SDL_Color textColour;
