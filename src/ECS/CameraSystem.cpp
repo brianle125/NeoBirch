@@ -1,6 +1,6 @@
 #include "ECS/CameraSystem.h"
 
-CameraSystem::CameraSystem(SDL_Rect &cam) : camera(cam) {}
+CameraSystem::CameraSystem(SDL_FRect &cam) : camera(cam) {}
 
 void CameraSystem::update(std::vector<Entity *> &players) {
   for (auto &player : players) {
@@ -9,8 +9,8 @@ void CameraSystem::update(std::vector<Entity *> &players) {
 
     auto &transform = player->getComponent<TransformComponent>();
 
-    camera.x = static_cast<int>(transform.position.x - xOffset);
-    camera.y = static_cast<int>(transform.position.y - yOffset);
+    camera.x = transform.position.x - xOffset;
+    camera.y = transform.position.y - yOffset;
 
     if (camera.x < 0)
       camera.x = 0;
