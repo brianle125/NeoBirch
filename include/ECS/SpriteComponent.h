@@ -13,7 +13,7 @@ private:
   TransformComponent *transform;
   AnimatorComponent *animation = nullptr;
   SDL_Texture *texture;
-  SDL_Rect srcRect, destRect;
+  SDL_FRect srcRect, destRect;
 
 public:
   SDL_FlipMode spriteFlip = SDL_FLIP_NONE;

@@ -23,8 +23,8 @@ private:
     GamepadController* gamepad;
     Vector2D pos;
     SDL_Texture* texture;
-    int lastMouseX = 0;
-    int lastMouseY = 0;
+    float lastMouseX = 0.0f;
+    float lastMouseY = 0.0f;
     bool initializedMousePosition = false;
     bool aimingFromGamepad = false;
     bool gamepadWasAiming = false;
