@@ -1,5 +1,5 @@
 #pragma once
 
-#include "SDL.h"
+#include <SDL3/SDL.h>
 
-SDL_Color white = {255, 255, 255, 255};
+constexpr SDL_Color white = {255, 255, 255, 255};

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "SDL.h"
+#include <SDL3/SDL.h>
 
 namespace Config {
 // Window
@@ -13,12 +13,13 @@ constexpr const char *WINDOW_TITLE = "NeoBirch";
 constexpr int FPS = 60;
 
 // Camera
-constexpr int CAMERA_WIDTH = 1600;
-constexpr int CAMERA_HEIGHT = 1280;
-constexpr SDL_Rect CAMERA_CONFIG = {0, 0, CAMERA_WIDTH, CAMERA_HEIGHT};
+constexpr float CAMERA_WIDTH = 1600.0f;
+constexpr float CAMERA_HEIGHT = 1280.0f;
+constexpr SDL_FRect CAMERA_CONFIG = {0.0f, 0.0f, CAMERA_WIDTH,
+									CAMERA_HEIGHT};
 
-constexpr int CAMERA_OFFSET_X = 400; // Half of WINDOW_WIDTH
-constexpr int CAMERA_OFFSET_Y = 320; // Half of WINDOW_HEIGHT
+constexpr float CAMERA_OFFSET_X = 400.0; // Half of WINDOW_WIDTH
+constexpr float CAMERA_OFFSET_Y = 320.0; // Half of WINDOW_HEIGHT
 
 // Map
 constexpr int TILE_SIZE = 32;

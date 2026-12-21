@@ -31,7 +31,7 @@ PauseMenu::PauseMenu(std::function<void(int)> onVolumeChanged) {
 	});
 	optionsMenu->children.emplace_back(SliderWidget{
 		MENU_X, MENU_Y + MENU_ROW_HEIGHT, BAR_WIDTH, 16,
-		DEFAULT_VOLUME * 100 / MIX_MAX_VOLUME, 5, 0, 100, "Volume",
+		DEFAULT_VOLUME, 5, 0, 100, "Volume",
 		std::move(onVolumeChanged)});
 	optionsMenu->children.emplace_back(ButtonWidget{
 	MENU_X, MENU_Y + MENU_ROW_HEIGHT * 2, "back", "Back"});
@@ -44,12 +44,12 @@ PauseMenu::PauseMenu(std::function<void(int)> onVolumeChanged) {
 }
 
 PauseMenuAction PauseMenu::handleEvent(const SDL_Event& event) {
-	if (event.type == SDL_KEYDOWN) {
+	if (event.type == SDL_EVENT_KEY_DOWN) {
 		if (event.key.repeat != 0) {
 			return PauseMenuAction::None;
 		}
 
-		switch (event.key.keysym.sym) {
+		switch (event.key.key) {
 		case SDLK_UP:
 			navigateSelection(Select::Up);
 			break;
@@ -75,24 +75,24 @@ PauseMenuAction PauseMenu::handleEvent(const SDL_Event& event) {
 		default:
 			break;
 		}
-	} else if (event.type == SDL_CONTROLLERBUTTONDOWN) {
-		switch (event.cbutton.button) {
-		case SDL_CONTROLLER_BUTTON_DPAD_UP:
+	} else if (event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN) {
+		switch (event.gbutton.button) {
+		case SDL_GAMEPAD_BUTTON_DPAD_UP:
 			navigateSelection(Select::Up);
 			break;
-		case SDL_CONTROLLER_BUTTON_DPAD_DOWN:
+		case SDL_GAMEPAD_BUTTON_DPAD_DOWN:
 			navigateSelection(Select::Down);
 			break;
-		case SDL_CONTROLLER_BUTTON_DPAD_LEFT:
+		case SDL_GAMEPAD_BUTTON_DPAD_LEFT:
 			adjustSelection(-1);
 			break;
-		case SDL_CONTROLLER_BUTTON_DPAD_RIGHT:
+		case SDL_GAMEPAD_BUTTON_DPAD_RIGHT:
 			adjustSelection(1);
 			break;
-		case SDL_CONTROLLER_BUTTON_A:
-		case SDL_CONTROLLER_BUTTON_START:
+		case SDL_GAMEPAD_BUTTON_SOUTH:
+		case SDL_GAMEPAD_BUTTON_START:
 			return chooseSelection();
-		case SDL_CONTROLLER_BUTTON_B:
+		case SDL_GAMEPAD_BUTTON_EAST:
 			if (menuStack.size() > 1) {
 				goBack();
 			} else {
@@ -108,7 +108,8 @@ PauseMenuAction PauseMenu::handleEvent(const SDL_Event& event) {
 }
 
 void PauseMenu::render(SDL_Renderer* renderer, TTF_Font* menuFont) {
-	SDL_Rect overlay = { 0, 0, Config::WINDOW_WIDTH, Config::WINDOW_HEIGHT };
+	SDL_FRect overlay = { 0.0f, 0.0f, static_cast<float>(Config::WINDOW_WIDTH),
+	                      static_cast<float>(Config::WINDOW_HEIGHT) };
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 100);
 	SDL_RenderFillRect(renderer, &overlay);
 
@@ -140,16 +141,18 @@ void PauseMenu::renderWidget(const Widget& widget, bool selected,
 void PauseMenu::renderText(const std::string& text, int x, int y,
                            SDL_Color color, SDL_Renderer* renderer,
                            TTF_Font* menuFont) {
-	SDL_Surface* surface = TTF_RenderText_Blended(menuFont, text.c_str(), color);
+	SDL_Surface* surface = TTF_RenderText_Blended(menuFont, text.c_str(), 0, color);
 	if (!surface) return;
 
 	SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
 	if (texture) {
-		SDL_Rect destination{ x, y, surface->w, surface->h };
-		SDL_RenderCopy(renderer, texture, nullptr, &destination);
+		SDL_FRect destination{ static_cast<float>(x), static_cast<float>(y),
+		                       static_cast<float>(surface->w),
+		                       static_cast<float>(surface->h) };
+		SDL_RenderTexture(renderer, texture, nullptr, &destination);
 		SDL_DestroyTexture(texture);
 	}
-	SDL_FreeSurface(surface);
+	SDL_DestroySurface(surface);
 }
 
 void PauseMenu::renderButton(const ButtonWidget& button, SDL_Color color,
@@ -172,21 +175,23 @@ void PauseMenu::renderSelect(const SelectWidget& select, SDL_Color color,
 void PauseMenu::renderSlider(const SliderWidget& slider, SDL_Color color,
                              SDL_Renderer* renderer, TTF_Font* menuFont) {
 	renderText(slider.label, slider.x, slider.y, color, renderer, menuFont);
-	SDL_Rect bar{ slider.x + BAR_LABEL_GAP, slider.y + 5,
-	              slider.w, slider.h };
+	SDL_FRect bar{ static_cast<float>(slider.x + BAR_LABEL_GAP),
+	               static_cast<float>(slider.y + 5),
+	               static_cast<float>(slider.w), static_cast<float>(slider.h) };
 	SDL_SetRenderDrawColor(renderer, 90, 90, 90, 255);
 	SDL_RenderFillRect(renderer, &bar);
 
 	const int range = slider.maxValue - slider.minValue;
 	if (range > 0) {
-		SDL_Rect fill = bar;
-		fill.w = bar.w * (slider.value - slider.minValue) / range;
+		SDL_FRect fill = bar;
+		fill.w = bar.w * static_cast<float>(slider.value - slider.minValue) /
+		         static_cast<float>(range);
 		SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 		SDL_RenderFillRect(renderer, &fill);
 	}
 
 	SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-	SDL_RenderDrawRect(renderer, &bar);
+	SDL_RenderRect(renderer, &bar);
 }
 
 void PauseMenu::renderSubmenu(const MenuWidget& submenu, SDL_Color color,

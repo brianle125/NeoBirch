@@ -9,11 +9,11 @@ std::unique_ptr<Game> game;
 int main(int argc, char *argv[]) {
   const int frameDelay = 1000 / Config::FPS;
 
-  Uint32 frameStart;
+  Uint64 frameStart;
   int frameTime;
 
   game = std::make_unique<Game>();
-  game->init(Config::WINDOW_TITLE, WINDOW_WIDTH, WINDOW_HEIGHT, false);
+  game->init(WINDOW_TITLE, WINDOW_WIDTH, WINDOW_HEIGHT, false);
 
   while (game->running()) {
     frameStart = SDL_GetTicks();

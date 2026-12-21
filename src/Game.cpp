@@ -14,6 +14,9 @@
 #include "TextureManager.h"
 #include "Vector2D.h"
 
+#include <SDL3_image/SDL_image.h>
+#include <SDL3_ttf/SDL_ttf.h>
+
 #include <sstream>
 
 using namespace Config;
@@ -24,7 +27,7 @@ Manager manager;
 AudioMixer mixer;
 SDL_Renderer *Game::renderer = nullptr;
 SDL_Event Game::event;
-SDL_Rect Game::camera = CAMERA_CONFIG;
+SDL_FRect Game::camera = CAMERA_CONFIG;
 std::unique_ptr<AssetManager> Game::assets = std::make_unique<AssetManager>(&manager);
 bool Game::isRunning = false;
 
@@ -36,20 +39,27 @@ auto &players(manager.getGroup(Game::groupPlayers));
 auto &colliders(manager.getGroup(Game::groupColliders));
 auto &projectiles(manager.getGroup(Game::groupProjectiles));
 
-Game::Game() : pauseMenu([](int volumePercent) {
+Game::Game() : window(nullptr), pauseMenu([](int volumePercent) {
   mixer.setMusicVolume(volumePercent);
 }) {}
 
 Game::~Game() {
-  SDL_DestroyRenderer(renderer);
-  SDL_DestroyWindow(window);
+  if (renderer != nullptr) {
+    SDL_DestroyRenderer(renderer);
+    renderer = nullptr;
+  }
+  if (window != nullptr) {
+    SDL_DestroyWindow(window);
+    window = nullptr;
+  }
+  TTF_Quit();
   SDL_Quit();
 }
 
 bool Game::running() { return isRunning; }
 
 void Game::init(const char *title, int width, int height, bool fullscreen) {
-  int flags = 0;
+  SDL_WindowFlags flags = 0;
 
   Logger::Info("Game started");
 
@@ -57,27 +67,39 @@ void Game::init(const char *title, int width, int height, bool fullscreen) {
     flags = SDL_WINDOW_FULLSCREEN;
   }
 
-  if (SDL_Init(SDL_INIT_EVERYTHING) == 0) {
-    window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED,
-                              SDL_WINDOWPOS_CENTERED, width, height, flags);
-
-    // Set the icon for the window
-    SDL_Surface *iconSurface = IMG_Load("assets/window.png");
-    SDL_SetWindowIcon(window, iconSurface);
-    SDL_FreeSurface(iconSurface);
-
-    renderer = SDL_CreateRenderer(window, -1, 0);
-    if (renderer) {
-      SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-    }
-
-    isRunning = true;
+  if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD |
+                SDL_INIT_EVENTS)) {
+    Logger::Error("Could not initialize SDL: ", SDL_GetError());
+    return;
   }
 
-  // Init the font
-  if (TTF_Init() == -1) {
-    Logger::Error("Error : SDL_TTF");
+  if (!TTF_Init()) {
+    Logger::Error("Could not initialize SDL_ttf: ", SDL_GetError());
+    return;
   }
+
+  window = SDL_CreateWindow(title, width, height, flags);
+  if (window == nullptr) {
+    Logger::Error("Could not create window: ", SDL_GetError());
+    return;
+  }
+  SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+
+  SDL_Surface *iconSurface = IMG_Load("assets/window.png");
+  if (!SDL_SetWindowIcon(window, iconSurface)) {
+      Logger::Error("Could not set window icon: ", SDL_GetError());
+  }
+
+  renderer = SDL_CreateRenderer(window, NULL);
+  if (renderer == nullptr) {
+    Logger::Error("Could not create renderer: ", SDL_GetError());
+    return;
+  }
+  SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+
+  // Setting vsync prevents a screen tearing issue present in SDL 3.4.0
+  // https://github.com/libsdl-org/SDL/issues/14775
+  SDL_SetRenderVSync(renderer, 1);  
 
   // Load Textures and font
   assets->AddTexture(TextureId::Terrain);
@@ -107,25 +129,23 @@ void Game::init(const char *title, int width, int height, bool fullscreen) {
   player.addComponent<Cursor>();
   player.addGroup(groupPlayers);
 
-  // SDL_Color white = {255, 255, 255, 255};
-  // label.addComponent<UILabel>(10, 10, "Loading...", FontId::Arial, white);
-
   cameraSystem = std::make_unique<CameraSystem>(camera);
   physicsSystem = std::make_unique<PhysicsSystem>(manager, colliders);
   projectileSystem = std::make_unique<ProjectileSystem>(projectiles);
+  isRunning = true;
 }
 
 void Game::handleEvents() {
   while(SDL_PollEvent(&event)) {
     switch (event.type) {
-      case SDL_KEYDOWN:
-        if (event.key.repeat != 0) {
+      case SDL_EVENT_KEY_DOWN:
+        if (event.key.repeat) {
           break;
         }
-        if (event.key.keysym.sym == SDLK_g) {
+        if (event.key.key == SDLK_G) {
           enterGameOver();
         }
-        else if (event.key.keysym.sym == SDLK_p || event.key.keysym.sym == SDLK_ESCAPE) {
+        else if (event.key.key == SDLK_P || event.key.key == SDLK_ESCAPE) {
           togglePause();
           mixer.playSound(MENU_SELECT);
         }
@@ -133,8 +153,8 @@ void Game::handleEvents() {
           handlePauseMenuAction(pauseMenu.handleEvent(event));
         }
         break;
-      case SDL_CONTROLLERBUTTONDOWN:
-        if (event.cbutton.button == SDL_CONTROLLER_BUTTON_START &&
+      case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+        if (event.gbutton.button == SDL_GAMEPAD_BUTTON_START &&
             !state.isPaused()) {
           togglePause();
           mixer.playSound(MENU_SELECT);
@@ -142,10 +162,11 @@ void Game::handleEvents() {
           handlePauseMenuAction(pauseMenu.handleEvent(event));
         }
         break;
-      case SDL_CONTROLLERDEVICEREMOVED:
-        player.getComponent<GamepadController>().onControllerDisconnected();
+      case SDL_EVENT_GAMEPAD_REMOVED:
+        player.getComponent<GamepadController>().onControllerDisconnected(
+            event.gdevice.which);
         break;
-      case SDL_QUIT:
+      case SDL_EVENT_QUIT:
         isRunning = false;
         break;
       default:
