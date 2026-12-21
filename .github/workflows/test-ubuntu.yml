@@ -34,8 +34,7 @@ jobs:
         run: conan profile detect --force
 
       - name: Install dependencies
-        run: conan install . --build=missing --output-folder build -c tools.cmake.cmaketoolchain:generator=Ninja
-
+        run: conan install . -c tools.system.package_manager:mode=install -c tools.system.package_manager:sudo=True --build=missing --output-folder build
       - name: Configure CMake
         run: cmake --preset conan-release
 
