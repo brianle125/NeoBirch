@@ -18,22 +18,26 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      # ---------------- LINUX BUILD ----------------
-      - name: Install SDL2 (Linux)
-        if: runner.os == 'Linux'
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      
+      - name: Install conan
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake build-essential libgtest-dev libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libsdl2-mixer-dev pkg-config
+          python3 -m pip install conan
 
-      - name: Configure CMake (Linux)
-        if: runner.os == 'Linux'
-        run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+      - name: Create default Conan profile
+        run: conan profile detect --force
 
-      - name: Build (Linux)
-        if: runner.os == 'Linux'
-        run: cmake --build build --target NeoBirch
+      - name: Install dependencies
+        run: conan install . -c tools.system.package_manager:mode=install -c tools.system.package_manager:sudo=True --build=missing --output-folder build
 
-      # ---------------- POST-BUILD ----------------
+      - name: Configure CMake
+        run: cmake --preset conan-release
+
+      - name: Build
+        run: cmake --build build --preset conan-release --target NeoBirch
+
       - name: Verify executable
-        run: |
-          ls -R build || dir build
+        run: test -n "$(find build -type f -name NeoBirch -print -quit)"
