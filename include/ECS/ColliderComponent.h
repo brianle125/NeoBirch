@@ -6,7 +6,7 @@
 #include "TransformComponent.h"
 #include "Config.h"
 
-#include <SDL.h>
+#include <SDL3/SDL.h>
 
 struct ColliderDefinition {
   int offsetX;
@@ -17,7 +17,7 @@ struct ColliderDefinition {
 
 class ColliderComponent : public Component {
 public:
-  SDL_Rect collider;
+  SDL_FRect collider;
 
   ColliderComponent(std::string t);
 
@@ -32,7 +32,7 @@ public:
 private:
   std::string tag;
   SDL_Texture *tex;
-  SDL_Rect srcR, destR;
+  SDL_FRect srcR, destR;
 
   TransformComponent *transform;
 };

@@ -1,10 +1,12 @@
 #pragma once
-#include <SDL_mixer.h>
+#include <SDL3_mixer/SDL_mixer.h>
 #include <map>
 #include <memory>
 
 typedef enum { GAME_WON, GAME_OVER, MENU_SELECT } SoundEffect;
 static constexpr int DEFAULT_VOLUME = 20;
+
+using AudioAsset = std::unique_ptr<MIX_Audio, decltype(&MIX_DestroyAudio)>;
 
 class AudioMixer {
 public:
@@ -15,6 +17,9 @@ public:
 
 private:
   int musicVolume;
-  Mix_Music *gMusic;
-  std::map<SoundEffect, Mix_Chunk *> soundEffects;
+  MIX_Mixer* gMixer;
+  MIX_Audio *gMusic;
+  MIX_Track *gMusicTrack;
+  MIX_Track *gEffectTrack;
+  std::map<SoundEffect, AudioAsset> soundEffects;
 };

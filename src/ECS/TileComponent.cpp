@@ -17,8 +17,8 @@ TileComponent::TileComponent(int srcX, int srcY, int xpos, int ypos, int tsize,
 }
 
 void TileComponent::update() {
-  destRect.x = static_cast<int>(position.x - Game::camera.x);
-  destRect.y = static_cast<int>(position.y - Game::camera.y);
+  destRect.x = position.x - Game::camera.x;
+  destRect.y = position.y - Game::camera.y;
 }
 
 void TileComponent::draw() {

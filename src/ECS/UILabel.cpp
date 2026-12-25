@@ -3,8 +3,8 @@
 UILabel::UILabel(int xpos, int ypos, const std::string &text, FontId font,
                  SDL_Color &colour)
     : labelText(text), labelFont(font), textColour(colour), labelTexture(nullptr) {
-  position.x = xpos;
-  position.y = ypos;
+  position.x = static_cast<float>(xpos);
+  position.y = static_cast<float>(ypos);
 
   SetLabelText(labelText, labelFont);
 }
@@ -22,21 +22,19 @@ void UILabel::SetLabelText(const std::string &text, FontId font) {
   }
 
   SDL_Surface *surf = TTF_RenderText_Blended_Wrapped(
-      Game::assets->GetFont(font), text.c_str(), textColour, 0);
+      Game::assets->GetFont(font), text.c_str(), 0, textColour, 0);
   if (!surf) {
     return;
   }
 
   labelTexture = SDL_CreateTextureFromSurface(Game::renderer, surf);
-  SDL_FreeSurface(surf);
-
-  if (labelTexture) {
-    SDL_QueryTexture(labelTexture, nullptr, nullptr, &position.w, &position.h);
-  }
+  position.w = static_cast<float>(surf->w);
+  position.h = static_cast<float>(surf->h);
+  SDL_DestroySurface(surf);
 }
 
 void UILabel::draw() {
   if (labelTexture) {
-    SDL_RenderCopy(Game::renderer, labelTexture, nullptr, &position);
+    SDL_RenderTexture(Game::renderer, labelTexture, nullptr, &position);
   }
 }

@@ -5,25 +5,32 @@
 
 GamepadController::~GamepadController() {
   if (controller) {
-    SDL_GameControllerClose(controller);
+    SDL_CloseGamepad(controller);
   }
 }
 
-void GamepadController::onControllerDisconnected() {
-  if (controller) {
-    SDL_GameControllerClose(controller);
-    controller = nullptr;
+void GamepadController::onControllerDisconnected(SDL_JoystickID instanceId) {
+  if (controller == nullptr || SDL_GetGamepadID(controller) != instanceId) {
+    return;
   }
+
+  SDL_CloseGamepad(controller);
+  controller = nullptr;
   aimingWithGamepad = false;
-  aimDirection = aimDirection.Zero();
-  movementVelocity = movementVelocity.Zero();
+  aimDirection = Vector2D(0.0f, 0.0f);
+  movementVelocity = Vector2D(0.0f, 0.0f);
 }
 
 void GamepadController::processMovement() {
-  Sint16 xAxis = SDL_GameControllerGetAxis(
-      controller, SDL_GameControllerAxis::SDL_CONTROLLER_AXIS_LEFTX);
-  Sint16 yAxis = SDL_GameControllerGetAxis(
-      controller, SDL_GameControllerAxis::SDL_CONTROLLER_AXIS_LEFTY);
+  if (controller == nullptr || sprite == nullptr) {
+    movementVelocity = Vector2D(0.0f, 0.0f);
+    return;
+  }
+
+  Sint16 xAxis = SDL_GetGamepadAxis(
+      controller, SDL_GamepadAxis::SDL_GAMEPAD_AXIS_LEFTX);
+  Sint16 yAxis = SDL_GetGamepadAxis(
+      controller, SDL_GamepadAxis::SDL_GAMEPAD_AXIS_LEFTY);
 
   int velocityX = 0;
   int velocityY = 0;
@@ -44,27 +51,27 @@ void GamepadController::processMovement() {
     velocityY = Gamepad::DIR_POSITIVE;
   }
 
-  if (SDL_GameControllerGetButton(
+  if (SDL_GetGamepadButton(
           controller,
-          SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_DPAD_UP)) {
+          SDL_GamepadButton::SDL_GAMEPAD_BUTTON_DPAD_UP)) {
     velocityY = Gamepad::DIR_NEGATIVE;
     hasMovementInput = true;
-  } else if (SDL_GameControllerGetButton(
+  } else if (SDL_GetGamepadButton(
                  controller,
-                 SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_DPAD_DOWN)) {
+                 SDL_GamepadButton::SDL_GAMEPAD_BUTTON_DPAD_DOWN)) {
     velocityY = Gamepad::DIR_POSITIVE;
     hasMovementInput = true;
   }
 
-  if (SDL_GameControllerGetButton(
+  if (SDL_GetGamepadButton(
           controller,
-          SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_DPAD_RIGHT)) {
+          SDL_GamepadButton::SDL_GAMEPAD_BUTTON_DPAD_RIGHT)) {
     velocityX = Gamepad::DIR_POSITIVE;
     sprite->spriteFlip = SDL_FLIP_NONE;
     hasMovementInput = true;
-  } else if (SDL_GameControllerGetButton(
+  } else if (SDL_GetGamepadButton(
                  controller,
-                 SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_DPAD_LEFT)) {
+                 SDL_GamepadButton::SDL_GAMEPAD_BUTTON_DPAD_LEFT)) {
     velocityX = Gamepad::DIR_NEGATIVE;
     sprite->spriteFlip = SDL_FLIP_HORIZONTAL;
     hasMovementInput = true;
@@ -79,10 +86,16 @@ void GamepadController::processMovement() {
 }
 
 void GamepadController::processAiming() {
-  Sint16 rightX = SDL_GameControllerGetAxis(
-      controller, SDL_GameControllerAxis::SDL_CONTROLLER_AXIS_RIGHTX);
-  Sint16 rightY = SDL_GameControllerGetAxis(
-      controller, SDL_GameControllerAxis::SDL_CONTROLLER_AXIS_RIGHTY);
+  if (controller == nullptr) {
+    aimingWithGamepad = false;
+    aimDirection = Vector2D(0.0f, 0.0f);
+    return;
+  }
+
+  Sint16 rightX = SDL_GetGamepadAxis(
+      controller, SDL_GamepadAxis::SDL_GAMEPAD_AXIS_RIGHTX);
+  Sint16 rightY = SDL_GetGamepadAxis(
+      controller, SDL_GamepadAxis::SDL_GAMEPAD_AXIS_RIGHTY);
 
   float x = static_cast<float>(rightX);
   float y = static_cast<float>(rightY);
@@ -105,9 +118,9 @@ bool GamepadController::isAimingWithGamepad() const {
 }
 
 void GamepadController::init() {
-  shooter = &entity->getComponent<ShootingComponent>();
   sprite = &entity->getComponent<SpriteComponent>();
   movementVelocity = Vector2D(0.0f, 0.0f);
+  aimDirection = Vector2D(0.0f, 0.0f);
   controller = findController();
 
   if (!controller) {
@@ -116,22 +129,44 @@ void GamepadController::init() {
 }
 
 void GamepadController::update() {
-  if (!controller) {
+  if (controller != nullptr && !SDL_GamepadConnected(controller)) {
+    onControllerDisconnected(SDL_GetGamepadID(controller));
+  }
+
+  if (controller == nullptr) {
     controller = findController();
-    if (!controller)
+    if (controller == nullptr) {
+      movementVelocity = Vector2D(0.0f, 0.0f);
+      aimingWithGamepad = false;
       return;
+    }
     Logger::Info("Controller detected.");
   }
   processMovement();
   processAiming();
 }
 
-SDL_GameController *GamepadController::findController() {
-  for (int i = 0; i < SDL_NumJoysticks(); i++) {
-    if (SDL_IsGameController(i)) {
-      return SDL_GameControllerOpen(i);
+SDL_Gamepad *GamepadController::findController() {
+  int count = 0;
+  SDL_JoystickID *gamepadIds = SDL_GetGamepads(&count);
+  if (gamepadIds == nullptr) {
+    if (count > 0) {
+      Logger::Error("Could not enumerate gamepads: ", SDL_GetError());
     }
+    return nullptr;
   }
 
-  return nullptr;
+  SDL_Gamepad *gamepad = nullptr;
+  for (int i = 0; i < count; ++i) {
+    gamepad = SDL_OpenGamepad(gamepadIds[i]);
+    if (gamepad != nullptr) {
+      break;
+    }
+  }
+  SDL_free(gamepadIds);
+
+  if (gamepad == nullptr && count > 0) {
+    Logger::Error("Could not open a gamepad: ", SDL_GetError());
+  }
+  return gamepad;
 }

@@ -1,5 +1,5 @@
 # NeoBirch
-A 2D game engine constructed with C++ and SDL2. The engine uses an Entity Component System to make complex game logic easy to compose, while maximizing performance.
+A 2D game engine built with C++ and SDL3. The engine uses an Entity Component System to make complex game logic easy to compose, while maximizing performance.
 
 ## Features
 - Entity collision
@@ -23,15 +23,20 @@ And other improvements like:
 * Python >= 3.8
 
 ### Building
-1. Install conan.
+1. Create and start a virtual environment.
+```bash
+$ python -m venv venv
+$ ./venv/Scripts/activate
+```
+2. Install conan.
 ```bash
 $ pip install conan
 ```
-2. Navigate to BirchEngine/ and create a build directory
+3. Navigate to BirchEngine/ and create a build directory
 ```bash
 $ mkdir build
 ```
-3. Build dependencies, create build environment and build.
+4. Build dependencies, create build environment and build.
 
     1. Download dependencies
     ```bash

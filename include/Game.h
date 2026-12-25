@@ -1,8 +1,6 @@
 #pragma once
 
-#include "SDL.h"
-#include "SDL_image.h"
-#include "SDL_mixer.h"
+#include <SDL3/SDL.h>
 #include "GameState.h"
 #include "PauseMenu.h"
 
@@ -34,7 +32,7 @@ public:
   static SDL_Renderer *renderer;
   static SDL_Event event;
   static bool isRunning;
-  static SDL_Rect camera;
+  static SDL_FRect camera;
   static std::unique_ptr<AssetManager> assets;
   enum groupLabels : std::size_t {
     groupMap,

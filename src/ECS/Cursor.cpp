@@ -10,17 +10,16 @@ void Cursor::init() {
   gamepad = &entity->getComponent<GamepadController>();
   texture = TextureManager::LoadTexture("assets/aimer.png");
 
-  int mouseX, mouseY;
+  float mouseX, mouseY;
   SDL_GetMouseState(&mouseX, &mouseY);
   lastMouseX = mouseX;
   lastMouseY = mouseY;
   initializedMousePosition = true;
-  pos = Vector2D(static_cast<float>(mouseX) + Game::camera.x,
-                 static_cast<float>(mouseY) + Game::camera.y);
+  pos = Vector2D(mouseX + Game::camera.x, mouseY + Game::camera.y);
 }
 
 void Cursor::update() {
-  int mouseX, mouseY;
+  float mouseX, mouseY;
   SDL_GetMouseState(&mouseX, &mouseY);
 
   bool mouseMoved = !initializedMousePosition ||
@@ -53,8 +52,7 @@ void Cursor::update() {
       pos = playerCenter + (gamepad->getAimDirection() * 200.0f);
     }
   } else {
-    pos = Vector2D(static_cast<float>(mouseX) + Game::camera.x,
-                   static_cast<float>(mouseY) + Game::camera.y);
+    pos = Vector2D(mouseX + Game::camera.x, mouseY + Game::camera.y);
   }
 
   gamepadWasAiming = gamepadIsAiming;
@@ -73,28 +71,32 @@ void Cursor::draw() {
   int startX = static_cast<int>(playerCenter.x - Game::camera.x);
   int startY = static_cast<int>(playerCenter.y - Game::camera.y);
 
-  SDL_Rect dest;
-  int aimerW, aimerH;
-
-  if (SDL_QueryTexture(texture, NULL, NULL, &aimerW, &aimerH) == 0) {
-    dest.w = static_cast<int>(aimerW / 2);
-    dest.h = static_cast<int>(aimerH);
-  } else {
-    aimerH = aimerLength;
-    dest.w = aimerLength;
-    dest.h = aimerLength;
+  if (texture == nullptr || Game::renderer == nullptr) {
+    return;
   }
 
-  dest.x = startX;
-  dest.y = startY - dest.h / 2;
+  float aimerW = 0.0f;
+  float aimerH = 0.0f;
+  if (!SDL_GetTextureSize(texture, &aimerW, &aimerH)) {
+    return;
+  }
 
-  SDL_Point center = {0, dest.h / 2};
+  SDL_FRect dest{
+      static_cast<float>(startX), static_cast<float>(startY) - aimerH / 2.0f,
+      aimerW / 2.0f, aimerH};
+  if (aimerW <= 0.0f || aimerH <= 0.0f) {
+    dest.w = static_cast<float>(aimerLength);
+    dest.h = static_cast<float>(aimerLength);
+    dest.y = static_cast<float>(startY) - dest.h / 2.0f;
+  }
+
+  SDL_FPoint center = {0.0f, dest.h / 2.0f};
 
   float angle = std::atan2(normalizedDirection.y, normalizedDirection.x) *
                 180.0f / std::numbers::pi_v<float>;
 
   SDL_SetRenderDrawColor(Game::renderer, 255, 255, 255, 255);
-  SDL_RenderCopyEx(Game::renderer, texture, NULL, &dest, angle, &center,
+  SDL_RenderTextureRotated(Game::renderer, texture, NULL, &dest, angle, &center,
                    SDL_FLIP_NONE);
 }
 

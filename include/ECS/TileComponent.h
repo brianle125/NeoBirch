@@ -18,6 +18,6 @@ public:
   void draw() override;
 private:
   SDL_Texture *texture;
-  SDL_Rect srcRect, destRect;
+  SDL_FRect srcRect, destRect;
   Vector2D position;
 };

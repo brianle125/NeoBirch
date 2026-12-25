@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Animation.h"
+#include <SDL3/SDL_timer.h>
 #include "ECS.h"
 #include <map>
 #include <string>
@@ -28,6 +29,6 @@ private:
     int frameCount = 1;
     int frameDurationMs = 100;
     int frameIndex = 0;
-    std::uint64_t elapsedFrameMs = 0;
-    std::uint32_t lastUpdateTicks = 0;
+    Uint64 elapsedFrameMs = 0;
+    Uint64 lastUpdateTicks = 0;
 };

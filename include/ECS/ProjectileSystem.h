@@ -1,10 +1,6 @@
 #pragma once
 
 #include "ECS.h"
-#include "TransformComponent.h"
-#include "ColliderComponent.h"
-
-#include <SDL.h>
 #include <vector>
 
 class ProjectileSystem : public System {

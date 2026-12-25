@@ -5,18 +5,18 @@ ColliderComponent::ColliderComponent(std::string t) { tag = t; }
 ColliderComponent::ColliderComponent(std::string t, int xpos, int ypos,
                                      int size) {
   tag = t;
-  collider.x = xpos;
-  collider.y = ypos;
-  collider.h = collider.w = size;
+  collider.x = static_cast<float>(xpos);
+  collider.y = static_cast<float>(ypos);
+  collider.h = collider.w = static_cast<float>(size);
 }
 
 ColliderComponent::ColliderComponent(std::string t, int xpos, int ypos, int w,
                                      int h) {
   tag = t;
-  collider.x = xpos;
-  collider.y = ypos;
-  collider.w = w;
-  collider.h = h;
+  collider.x = static_cast<float>(xpos);
+  collider.y = static_cast<float>(ypos);
+  collider.w = static_cast<float>(w);
+  collider.h = static_cast<float>(h);
 }
 
 void ColliderComponent::init() {
@@ -27,16 +27,18 @@ void ColliderComponent::init() {
   transform = &entity->getComponent<TransformComponent>();
 
   tex = TextureManager::LoadTexture("assets/coltex.png");
-  srcR = {0, 0, Config::TILE_SIZE, Config::TILE_SIZE};
-  destR = {collider.x, collider.y, collider.w, collider.h};
+    srcR = {0.0f, 0.0f, static_cast<float>(Config::TILE_SIZE),
+      static_cast<float>(Config::TILE_SIZE)};
+    destR = {static_cast<float>(collider.x), static_cast<float>(collider.y),
+       static_cast<float>(collider.w), static_cast<float>(collider.h)};
 }
 
 void ColliderComponent::update() {
   if (tag != "terrain") {
-    collider.x = static_cast<int>(transform->position.x);
-    collider.y = static_cast<int>(transform->position.y);
-    collider.w = transform->width * transform->scale;
-    collider.h = transform->height * transform->scale;
+    collider.x = transform->position.x;
+    collider.y = transform->position.y;
+    collider.w = static_cast<float>(transform->width) * transform->scale;
+    collider.h = static_cast<float>(transform->height) * transform->scale;
   }
 
   destR = {collider.x - Game::camera.x, collider.y - Game::camera.y,

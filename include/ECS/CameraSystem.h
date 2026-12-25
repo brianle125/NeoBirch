@@ -2,16 +2,16 @@
 
 #include "ECS.h"
 #include "TransformComponent.h"
-#include <SDL.h>
+#include <SDL3/SDL.h>
 
-static constexpr int xOffset = 400;
-static constexpr int yOffset = 320;
+static constexpr float xOffset = 400.0f;
+static constexpr float yOffset = 320.0f;
 
 class CameraSystem : public System {
 public:
-    CameraSystem(SDL_Rect& cam);
+    CameraSystem(SDL_FRect& cam);
 
     void update(std::vector<Entity*>& players) override;
 private:
-    SDL_Rect& camera;
+    SDL_FRect& camera;
 };

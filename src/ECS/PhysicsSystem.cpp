@@ -1,6 +1,7 @@
 #include "ECS/PhysicsSystem.h"
 
 #include "Collision.h"
+#include "ECS/TransformComponent.h"
 
 PhysicsSystem::PhysicsSystem(Manager &mgr, std::vector<Entity *> &cols)
     : manager(mgr), colliders(cols) {}

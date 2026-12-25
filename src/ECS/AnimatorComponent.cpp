@@ -1,5 +1,5 @@
 #include "ECS/AnimatorComponent.h"
-#include <SDL.h>
+#include <SDL3/SDL.h>
 
 AnimatorComponent::AnimatorComponent() = default;
 
@@ -34,8 +34,8 @@ void AnimatorComponent::init() {
 }
 
 void AnimatorComponent::update() {
-  const std::uint32_t currentTicks = SDL_GetTicks();
-  const std::uint32_t deltaTicks = currentTicks - lastUpdateTicks;
+  const Uint64 currentTicks = SDL_GetTicks();
+  const Uint64 deltaTicks = currentTicks - lastUpdateTicks;
   lastUpdateTicks = currentTicks;
 
   if (currentAnimation.empty()) {

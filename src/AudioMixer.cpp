@@ -7,57 +7,96 @@
 
 using namespace Config;
 
-AudioMixer::AudioMixer() : musicVolume(DEFAULT_VOLUME), gMusic(nullptr) {
-  // Initialize SDL_mixer
-  if (Mix_OpenAudio(MIX_FREQUENCY, MIX_DEFAULT_FORMAT, 2, 2048) < 0) {
-    Logger::Error("SDL_mixer could not initialize! SDL_mixer Error: ",
-                  Mix_GetError());
+AudioMixer::AudioMixer()
+    : musicVolume(DEFAULT_VOLUME), gMixer(nullptr), gMusic(nullptr),
+      gMusicTrack(nullptr), gEffectTrack(nullptr) {
+  if (!MIX_Init()) {
+    Logger::Error("SDL_mixer could not initialize! Error: ", SDL_GetError());
+    return;
   }
 
-  // Load music and sfx
-  gMusic = Mix_LoadMUS("assets/audio/placeholder.mp3");
-  if (gMusic == NULL) {
+  gMixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
+  if (gMixer == nullptr) {
+    Logger::Error("Could not create mixer! Error: ", SDL_GetError());
+    return;
+  }
+
+  gMusic = MIX_LoadAudio(gMixer, "assets/audio/placeholder.mp3", true);
+  if (gMusic == nullptr) {
     Logger::Error("Failed to load beat music! SDL_mixer Error: ",
-                  Mix_GetError());
+                  SDL_GetError());
   }
-  Mix_VolumeMusic(DEFAULT_VOLUME);
 
-  // Load sound effects into map
-  soundEffects[GAME_OVER] = Mix_LoadWAV("assets/audio/snoring_sfx.mp3");
-  soundEffects[MENU_SELECT] = Mix_LoadWAV("assets/audio/menu_select.mp3");
+  gMusicTrack = MIX_CreateTrack(gMixer);
+  gEffectTrack = MIX_CreateTrack(gMixer);
 
-  if (Mix_PlayingMusic() == 0) {
-    Mix_PlayMusic(gMusic, -1);
+  if (gMusicTrack == nullptr || gEffectTrack == nullptr) {
+    Logger::Error("Could not create audio tracks! Error: ", SDL_GetError());
+    return;
   }
+
+  if (gMusic != nullptr && !MIX_SetTrackAudio(gMusicTrack, gMusic)) {
+    Logger::Error("Could not set music audio! Error: ", SDL_GetError());
+  }
+
+  SDL_PropertiesID props = SDL_CreateProperties();
+  SDL_SetNumberProperty(props, MIX_PROP_PLAY_LOOPS_NUMBER, -1);
+  if (gMusic != nullptr) {
+    MIX_PlayTrack(gMusicTrack, props);
+  }
+  SDL_DestroyProperties(props);
+
+  MIX_Audio *gameOver =
+      MIX_LoadAudio(gMixer, "assets/audio/snoring_sfx.mp3", true);
+  MIX_Audio *menuSelect =
+      MIX_LoadAudio(gMixer, "assets/audio/menu_select.mp3", true);
+
+  soundEffects.emplace(GAME_OVER, AudioAsset(gameOver, MIX_DestroyAudio));
+  soundEffects.emplace(MENU_SELECT, AudioAsset(menuSelect, MIX_DestroyAudio));
+
+  if(menuSelect == nullptr || gameOver == nullptr) {
+    Logger::Error("One ore more sound effects could not load! Error: ", SDL_GetError());
+  }
+
+  setMusicVolume(musicVolume);
 }
 
 AudioMixer::~AudioMixer() {
-  for (auto &[name, chunk] : soundEffects) {
-    if (chunk != nullptr) {
-      Mix_FreeChunk(chunk);
-    }
+  if (gEffectTrack != nullptr) {
+    MIX_DestroyTrack(gEffectTrack);
+  }
+  if (gMusicTrack != nullptr) {
+    MIX_DestroyTrack(gMusicTrack);
   }
   soundEffects.clear();
-  Mix_FreeMusic(gMusic);
-  Mix_Quit();
+  if (gMusic != nullptr) {
+    MIX_DestroyAudio(gMusic);
+  }
+  if (gMixer != nullptr) {
+    MIX_DestroyMixer(gMixer);
+  }
+  MIX_Quit();
 }
 
-// Play a sound from the list of sound effects.
-// TODO: Designate a channel
 void AudioMixer::playSound(SoundEffect sound) {
-  // Only works on SDL_mixer-2.6.0 and above:
-  // int setVol = Mix_MasterVolume(10);
-  int setVol = Mix_Volume(1, 10);
+  if (gEffectTrack == nullptr) {
+    return;
+  }
+
   auto it = soundEffects.find(sound);
-  if (it != soundEffects.end()) {
-    Mix_Chunk *gSound = it->second;
-    if (gSound == NULL)
-      return;
-    Mix_PlayChannel(CHANNEL_SOUNDS, gSound, 0);
+  if (it == soundEffects.end()) {
+    return;
+  }
+
+  if (MIX_SetTrackAudio(gEffectTrack, it->second.get())) {
+    MIX_PlayTrack(gEffectTrack, 0);
   }
 }
 
+// 
 void AudioMixer::setMusicVolume(int val) {
-  musicVolume = std::clamp(val, 0, 100) * MIX_MAX_VOLUME / 100;
-  Mix_VolumeMusic(musicVolume);
+  musicVolume = std::clamp(val, 0, 100);
+  if (gMusicTrack != nullptr) {
+    MIX_SetTrackGain(gMusicTrack,  static_cast<float>(musicVolume) / 100.0f);
+  }
 }
